@@ -103,7 +103,6 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 <div id="picked" class="box" hidden></div>
 <div class="row" style="margin-top:12px">
 <button type="button" class="b" id="run" hidden>সাইটেশন বসান</button>
-<button type="button" class="b" id="down" hidden>Word ফাইল ডাউনলোড</button>
 </div>
 <div id="status" role="status" hidden></div>
 <details><summary>ট্যাগ লেখার নিয়ম</summary>
@@ -170,7 +169,7 @@ const BIBTAG=/^\s*\[\s*@?(?:bibliography|references|রেফারেন্স)
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let lib=load('lib3',[]),styleId=load('style3','apa'),styleName=load('styleName3','APA 7');
-let doc=null,out=null,ran=false,editing=null,queue=Promise.resolve(),styleIndex=null,toastTimer,problems=[];
+let doc=null,ran=false,editing=null,queue=Promise.resolve(),styleIndex=null,toastTimer,problems=[];
 
 /* ---------- small helpers ---------- */
 function make(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
@@ -462,7 +461,7 @@ function download(blob,name){
 
 /* ---------- the main actions ---------- */
 async function processDoc(){
-  ran=true;out=null;$('down').hidden=true;problems=[];drawNotes();
+  ran=true;problems=[];drawNotes();
   status('ফাইল পড়ছি…',true);
   const s=scan(doc);
   if(!s.tags.length){
@@ -489,15 +488,17 @@ async function processDoc(){
   status('Word ফাইল বানাচ্ছি…',true);
   const result=await render(items,clusters);
   const blob=await writeDocx(doc,s,result);
-  out={blob,name:doc.name.replace(/\.docx$/i,'')+'-cited.docx'};
+  const name=doc.name.replace(/\.docx$/i,'')+'-cited.docx';
   await draw();
-  $('down').hidden=false;
-  status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+'লিস্টটা দেখে নিয়ে "Word ফাইল ডাউনলোড" চাপুন।'+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখুন।`:''));
+  download(blob,name);
+  status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+`${name} ডাউনলোড হয়েছে।`+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখুন।`:''));
 }
-const refreshDoc=()=>doc&&ran?job(processDoc):job(draw);
+/* a change after a run only updates the list; the file is made again on Run */
+const rerunHint=()=>{if(doc&&ran)status('পরিবর্তনসহ নতুন ফাইল পেতে আবার "সাইটেশন বসান" চাপুন।')};
+const refreshDoc=()=>job(async()=>{await draw();rerunHint()});
 
 async function draw(){
-  $('acts').hidden=!lib.length;$('down').hidden=!out;
+  $('acts').hidden=!lib.length;
   drawNotes();
   if(!lib.length){$('list').textContent='';return}
   const r=await render(lib,[]);
@@ -646,7 +647,7 @@ function setStyle(id,name){
     status('স্টাইল লোড হচ্ছে…',true);
     try{await engineFor([])}catch(e){[styleId,styleName]=before;drawStyles();throw e}
     store('style3',id);store('styleName3',name);
-    if(doc&&ran)await processDoc();else{await draw();status('')}
+    await draw();status('');rerunHint();
   });
 }
 function drawStyles(){
@@ -690,8 +691,8 @@ function takeFile(f){
 }
 /* choosing a file only loads it; the run button does the work */
 function clearFile(){
-  doc=null;out=null;ran=false;problems=[];drawNotes();
-  $('picked').hidden=$('run').hidden=$('down').hidden=true;
+  doc=null;ran=false;problems=[];drawNotes();
+  $('picked').hidden=$('run').hidden=true;
 }
 $('run').onclick=()=>job(async()=>{
   if(!doc)return;
@@ -706,7 +707,6 @@ addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
 addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');takeFile(e.dataTransfer.files[0])});
 $('add').onclick=()=>job(addLines);
-$('down').onclick=()=>{if(out)download(out.blob,out.name)};
 $('copy').onclick=()=>{
   const items=[...$('list').querySelectorAll('.entry')];
   copy(items.map(x=>x.textContent).join('\n'),items.map(x=>'<p>'+x.innerHTML+'</p>').join(''));
