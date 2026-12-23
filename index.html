@@ -33,6 +33,7 @@ button{font:500 .875rem Inter,'Noto Sans Bengali',sans-serif;cursor:pointer;colo
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .b{border:1px solid var(--acc);border-radius:8px;padding:8px 16px;background:var(--acc);color:var(--on);font-weight:600}
 .b:hover{background:var(--hover)}
+.b:disabled{opacity:.5;cursor:default}
 .chip{border:1px solid var(--strong);background:var(--card);border-radius:8px;padding:6px 12px}
 .chip:hover{border-color:var(--acc);background:var(--soft)}
 .chip.on{background:var(--soft);color:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
@@ -80,7 +81,7 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 </div></header>
 <main class="wrap">
 <h1>Word ডকুমেন্টে স্বয়ংক্রিয় সাইটেশন</h1>
-<p class="sub">স্টাইল বেছে ফাইল দিন। সাইটেশন ও রেফারেন্স লিস্ট বসানো নতুন ফাইল পাবেন; ছবি, টেবিল ও ফরম্যাট অপরিবর্তিত থাকবে।</p>
+<p class="sub">স্টাইল বেছে ফাইল দিন, তারপর "সাইটেশন বসান" চাপুন। সাইটেশন ও রেফারেন্স লিস্ট বসানো নতুন ফাইল পাবেন; ছবি, টেবিল ও ফরম্যাট অপরিবর্তিত থাকবে।</p>
 <div class="cols">
 <div>
 <section class="card">
@@ -99,6 +100,11 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 <small>অথবা ক্লিক করে বেছে নিন (.docx)</small>
 </button>
 <input type="file" id="file" accept=".docx" hidden>
+<div id="picked" class="box" hidden></div>
+<div class="row" style="margin-top:12px">
+<button type="button" class="b" id="run" hidden>সাইটেশন বসান</button>
+<button type="button" class="b" id="down" hidden>Word ফাইল ডাউনলোড</button>
+</div>
 <div id="status" role="status" hidden></div>
 <details><summary>ট্যাগ লেখার নিয়ম</summary>
 <div class="box">
@@ -140,7 +146,6 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 </details>
 
 <div class="row" id="acts" hidden>
-<button type="button" class="b" id="down">Word ফাইল ডাউনলোড</button>
 <button type="button" class="chip" id="copy">লিস্ট কপি</button>
 <button type="button" class="chip" id="ris">RIS এক্সপোর্ট</button>
 <button type="button" class="chip" id="clear">সব মুছুন</button>
@@ -165,7 +170,7 @@ const BIBTAG=/^\s*\[\s*@?(?:bibliography|references|রেফারেন্স)
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let lib=load('lib3',[]),styleId=load('style3','apa'),styleName=load('styleName3','APA 7');
-let doc=null,out=null,editing=null,queue=Promise.resolve(),styleIndex=null,toastTimer,problems=[];
+let doc=null,out=null,ran=false,editing=null,queue=Promise.resolve(),styleIndex=null,toastTimer,problems=[];
 
 /* ---------- small helpers ---------- */
 function make(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
@@ -456,8 +461,8 @@ function download(blob,name){
 }
 
 /* ---------- the main actions ---------- */
-async function processDoc(auto){
-  out=null;problems=[];drawNotes();
+async function processDoc(){
+  ran=true;out=null;$('down').hidden=true;problems=[];drawNotes();
   status('ফাইল পড়ছি…',true);
   const s=scan(doc);
   if(!s.tags.length){
@@ -486,10 +491,10 @@ async function processDoc(auto){
   const blob=await writeDocx(doc,s,result);
   out={blob,name:doc.name.replace(/\.docx$/i,'')+'-cited.docx'};
   await draw();
-  if(auto)download(out.blob,out.name);
-  status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+(auto?`${out.name} ডাউনলোড হয়েছে।`:'নতুন স্টাইলের ফাইল ডাউনলোড করুন।')+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখুন।`:''));
+  $('down').hidden=false;
+  status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+'লিস্টটা দেখে নিয়ে "Word ফাইল ডাউনলোড" চাপুন।'+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখুন।`:''));
 }
-const refreshDoc=()=>doc?job(()=>processDoc(false)):job(draw);
+const refreshDoc=()=>doc&&ran?job(processDoc):job(draw);
 
 async function draw(){
   $('acts').hidden=!lib.length;$('down').hidden=!out;
@@ -641,7 +646,7 @@ function setStyle(id,name){
     status('স্টাইল লোড হচ্ছে…',true);
     try{await engineFor([])}catch(e){[styleId,styleName]=before;drawStyles();throw e}
     store('style3',id);store('styleName3',name);
-    if(doc)await processDoc(false);else{await draw();status('')}
+    if(doc&&ran)await processDoc();else{await draw();status('')}
   });
 }
 function drawStyles(){
@@ -675,12 +680,24 @@ function takeFile(f){
   if(/\.(ris|txt)$/i.test(f.name))return job(()=>takeRis(f));
   if(!/\.docx$/i.test(f.name)){status('শুধু .docx বা .ris ফাইল চলবে। পুরনো .doc হলে Word-এ "Save As" দিয়ে .docx বানান।');return}
   job(async()=>{
-    doc=null;out=null;
-    let d;
-    try{d=await openDocx(f)}catch{status('ফাইল পড়া যায়নি। সঠিক .docx ফাইল দিন (পাসওয়ার্ড থাকলে সরিয়ে নিন)।');return}
-    doc=d;await processDoc(true);
+    clearFile();
+    try{doc=await openDocx(f)}catch{status('ফাইল পড়া যায়নি। সঠিক .docx ফাইল দিন (পাসওয়ার্ড থাকলে সরিয়ে নিন)।');return}
+    const n=scan(doc).tags.length;
+    $('picked').textContent=`${doc.name} — ${n}টি ট্যাগ পাওয়া গেছে`;
+    $('picked').hidden=$('run').hidden=false;
+    status('');
   });
 }
+/* choosing a file only loads it; the run button does the work */
+function clearFile(){
+  doc=null;out=null;ran=false;problems=[];drawNotes();
+  $('picked').hidden=$('run').hidden=$('down').hidden=true;
+}
+$('run').onclick=()=>job(async()=>{
+  if(!doc)return;
+  $('run').disabled=true;
+  try{await processDoc()}finally{$('run').disabled=false}
+});
 $('drop').onclick=()=>$('file').click();
 $('file').onchange=()=>{takeFile($('file').files[0]);$('file').value=''};
 $('risbtn').onclick=()=>$('risfile').click();
@@ -697,7 +714,7 @@ $('copy').onclick=()=>{
 $('ris').onclick=()=>download(new Blob([toRis()]),'references.ris');
 $('clear').onclick=()=>{
   if(!confirm('সেভ করা সব রেফারেন্স মুছে যাবে। মুছবেন?'))return;
-  lib=[];save();doc=null;out=null;problems=[];$('choices').textContent='';status('');job(draw);
+  lib=[];save();clearFile();$('choices').textContent='';status('');job(draw);
 };
 
 drawStyles();
