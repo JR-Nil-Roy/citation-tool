@@ -4,77 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>সহজ সাইটেশন</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>var module={};</script>
 <script src="https://cdn.jsdelivr.net/npm/citeproc@2.4.63/citeproc_commonjs.js"></script>
 <style>
-:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#1b2233;--mute:#5d6780;--line:#d5dbe7;--acc:#3346c8;--soft:#e6e9fb;--on:#fff;--mark:#ffe27a;--warn:#a24a06;--warnbg:#fff1de}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10131c;--card:#1a1f2d;--ink:#e8ebf5;--mute:#98a2bd;--line:#313950;--acc:#93a2ff;--soft:#252c4a;--on:#10131c;--mark:#6b5610;--warn:#ffc078;--warnbg:#3a2a14}}
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#111827;--mute:#5b6472;--line:#e3e6eb;--strong:#c9ced7;--acc:#1e4fa3;--hover:#173f85;--soft:#eef3fb;--on:#fff;--warn:#8a4b06;--warnbg:#fdf6e7;--warnline:#f0ddb0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1116;--card:#161a21;--ink:#e7eaf0;--mute:#9aa3b2;--line:#272d37;--strong:#3a4250;--acc:#7ea6ee;--hover:#9bbcf5;--soft:#1b2538;--on:#0b1220;--warn:#f2c47a;--warnbg:#2a2213;--warnline:#4a3a1c}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri',system-ui,sans-serif}
-main{max-width:780px;margin:auto;padding:26px 16px 80px}
-h1{margin:0;font-size:2rem;line-height:1.25}
-h1 mark{background:linear-gradient(transparent 58%,var(--mark) 58%);color:inherit}
-h2{font-size:1.15rem;margin:28px 0 8px;display:flex;align-items:center;gap:10px}
-h2 i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:1rem}
-.sub{margin:6px 0 0;color:var(--mute)}
-small,.mute{color:var(--mute)}
-code{background:var(--soft);border-radius:4px;padding:1px 6px;font-size:.92em}
-button{font:500 .95rem 'Hind Siliguri',sans-serif;cursor:pointer;color:var(--ink)}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.b{border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:var(--on);font-weight:700}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 14px}
-.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,'Noto Sans Bengali',system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar,.wrap,footer{max-width:1120px;margin:auto;padding-left:20px;padding-right:20px}
+.bar{height:60px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.brand svg{width:30px;height:30px}
+header a{color:var(--mute);text-decoration:none;font-weight:500}
+header a:hover{color:var(--acc)}
+.wrap{padding-top:32px}
+h1{margin:0;font-size:1.65rem;line-height:1.35;font-weight:700}
+.sub{margin:6px 0 24px;color:var(--mute);max-width:640px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 1px 2px rgb(16 24 40/.04)}
+h2{font-size:1rem;font-weight:600;margin:0 0 4px}
+.hint{margin:0 0 14px;color:var(--mute);font-size:.9rem}
+code{background:var(--soft);border-radius:4px;padding:1px 6px;font-size:.85rem}
+button{font:500 .875rem Inter,'Noto Sans Bengali',sans-serif;cursor:pointer;color:var(--ink);transition:background .15s,border-color .15s}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.b{border:1px solid var(--acc);border-radius:8px;padding:8px 16px;background:var(--acc);color:var(--on);font-weight:600}
+.b:hover{background:var(--hover)}
+.chip{border:1px solid var(--strong);background:var(--card);border-radius:8px;padding:6px 12px}
+.chip:hover{border-color:var(--acc);background:var(--soft)}
+.chip.on{background:var(--soft);color:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-textarea,input[type=text],select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
-textarea{resize:vertical}
-#styleq{margin-top:10px}
-#stylehits{margin-top:8px}
-#drop{display:block;width:100%;background:var(--card);border:2px dashed var(--acc);border-radius:18px;padding:32px 16px;text-align:center;transition:transform .15s,background .15s}
-#drop:hover,#drop.over{background:var(--soft);transform:translateY(-2px)}
-#drop svg{width:52px;height:52px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#drop b{display:block;font-size:1.3rem}
-details{margin-top:10px}
-summary{cursor:pointer;color:var(--acc);font-weight:500}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+textarea,input[type=text],select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--strong);border-radius:8px;padding:9px 12px;font:inherit}
+textarea{resize:vertical;display:block}
+#styleq{margin-top:12px}
+#stylehits:not(:empty),#choices:not(:empty){margin-top:10px}
+#drop{display:block;width:100%;background:var(--bg);border:1.5px dashed var(--strong);border-radius:10px;padding:28px 16px;text-align:center}
+#drop:hover,#drop.over{background:var(--soft);border-color:var(--acc)}
+#drop svg{width:36px;height:36px;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#drop b{display:block;font-size:1rem;font-weight:600;margin-top:6px}
+#drop small{color:var(--mute)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--acc);font-weight:500;font-size:.9rem}
+details .box div{padding:3px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .grid .wide{grid-column:1/-1}
-#status{position:sticky;top:8px;z-index:2;background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:12px 16px;margin-top:16px;white-space:pre-line;font-weight:500}
-#status.busy::before{content:'';display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;animation:in .3s both;overflow-wrap:anywhere}
-.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
-.entry{font-family:'Source Serif 4',Georgia,serif;margin:0 0 8px}
+#status{background:var(--soft);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin-top:14px;white-space:pre-line;font-weight:500;font-size:.9rem}
+#status.busy::before{content:'';display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid var(--strong);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+#acts{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#clear{margin-left:auto;color:var(--mute)}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere;animation:in .25s both}
+.box .chip{padding:3px 10px;font-size:.8rem}
+.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
+.entry{margin:0 0 8px;color:var(--ink)}
 .entry .csl-left-margin{display:inline;margin-right:8px}
 .entry .csl-right-inline,.entry .csl-block,.entry .csl-indent{display:inline}
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:30px;transition:transform .25s;visibility:hidden;z-index:3}
+.empty{display:none;text-align:center;color:var(--mute);padding:36px 12px 16px;font-size:.9rem}
+#list:empty+.empty{display:block}
+footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;transition:transform .2s;visibility:hidden;z-index:3}
 #toast.show{transform:translate(-50%,0);visibility:visible}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
 @keyframes spin{to{transform:rotate(1turn)}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:1.35rem}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<p style="margin:0 0 6px;text-align:right"><a href="https://jr-nil-roy.github.io/citation-tool/manual.html" target="_blank" rel="noopener" style="color:var(--acc)">ব্যবহার বিধি</a></p>
-<h1>ফাইল ছাড়ো, <mark>সাইটেশন রেডি</mark></h1>
-<p class="sub">তোমার ছবি, টেবিল, ফরম্যাট যেমন আছে তেমনই থাকবে। শুধু সাইটেশন আর রেফারেন্স লিস্ট বসবে।</p>
-
-<h2><i>১</i>স্টাইল বেছে নাও</h2>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--acc)"/><path d="M11 9H8v14h3M21 9h3v14h-3M13 16h6" fill="none" stroke="var(--on)" stroke-width="2.4"/></svg>সহজ সাইটেশন</div>
+<a href="https://jr-nil-roy.github.io/citation-tool/manual.html" target="_blank" rel="noopener">ব্যবহার বিধি</a>
+</div></header>
+<main class="wrap">
+<h1>Word ডকুমেন্টে স্বয়ংক্রিয় সাইটেশন</h1>
+<p class="sub">স্টাইল বেছে ফাইল দিন। সাইটেশন ও রেফারেন্স লিস্ট বসানো নতুন ফাইল পাবেন; ছবি, টেবিল ও ফরম্যাট অপরিবর্তিত থাকবে।</p>
+<div class="cols">
+<div>
+<section class="card">
+<h2>সাইটেশন স্টাইল</h2>
+<p class="hint">তালিকায় না থাকলে জার্নালের নাম দিয়ে খুঁজুন।</p>
 <div class="row" id="styles"></div>
-<input type="text" id="styleq" placeholder="তোমার জার্নালের স্টাইল খুঁজো (যেমন: Lancet, PLOS, Veterinary)" aria-label="জার্নালের স্টাইল খোঁজা">
+<input type="text" id="styleq" placeholder="জার্নালের নাম, যেমন: Lancet" aria-label="জার্নালের স্টাইল খোঁজা">
 <div class="row" id="stylehits"></div>
-
-<h2><i>২</i>রেফারেন্স যোগ করো <small>(Word-এ DOI লিখে রাখলে এই ধাপ লাগবে না)</small></h2>
-<textarea id="text" rows="3" aria-label="রেফারেন্স" placeholder="DOI, PMID, ISBN, ওয়েবসাইটের লিংক, arXiv অথবা পেপারের নাম পেস্ট করো (প্রতি লাইনে একটা)"></textarea>
-<div class="row" style="margin-top:8px">
-<button type="button" class="b" id="add">খুঁজে যোগ করো</button>
-<button type="button" class="chip" id="risbtn">Mendeley / Zotero থেকে আনো (.ris)</button>
+</section>
+<section class="card">
+<h2>ডকুমেন্ট</h2>
+<p class="hint">লেখায় যেখানে রেফারেন্স দরকার, সেখানে <code>[@DOI]</code> লিখুন।</p>
+<button type="button" id="drop">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h17l9 9v27H12zM29 6v9h9M25 36V23M19 29l6-6 6 6"/></svg>
+<b>Word ফাইল টেনে আনুন</b>
+<small>অথবা ক্লিক করে বেছে নিন (.docx)</small>
+</button>
+<input type="file" id="file" accept=".docx" hidden>
+<div id="status" role="status" hidden></div>
+<details><summary>ট্যাগ লেখার নিয়ম</summary>
+<div class="box">
+<div><code>[@10.1038/nature14539]</code> DOI</div>
+<div><code>[@PMID:26017442]</code> বা <code>[@ISBN:9780262035613]</code></div>
+<div><code>[@https://www.who.int/...]</code> ওয়েবসাইট</div>
+<div><code>[@r1]</code> রেফারেন্স লাইব্রেরির কোনো এন্ট্রি</div>
+<div><code>[@r1; @r2]</code> একাধিক একসাথে</div>
+<div><code>[@r1, p. 12]</code> পৃষ্ঠা নম্বরসহ</div>
+<div><code>[@bibliography]</code> রেফারেন্স লিস্টের জায়গা</div>
+</div>
+</details>
+</section>
+</div>
+<section class="card">
+<h2>রেফারেন্স লাইব্রেরি</h2>
+<p class="hint">ঐচ্ছিক। ডকুমেন্টে DOI লেখা থাকলে আলাদা করে যোগ করতে হবে না।</p>
+<textarea id="text" rows="3" aria-label="রেফারেন্স" placeholder="DOI, PMID, ISBN, লিংক, arXiv অথবা পেপারের নাম (প্রতি লাইনে একটি)"></textarea>
+<div class="row" style="margin-top:10px">
+<button type="button" class="b" id="add">খুঁজে যোগ করুন</button>
+<button type="button" class="chip" id="risbtn">RIS ইমপোর্ট (Mendeley / Zotero)</button>
 <input type="file" id="risfile" accept=".ris,.txt" hidden>
 </div>
 <div id="choices"></div>
-<details id="manual"><summary>নিজে হাতে লিখে যোগ করো</summary>
+<details id="manual"><summary>তথ্য নিজে লিখে যোগ করুন</summary>
 <div class="grid">
 <select id="mt" class="wide" aria-label="ধরন"><option value="article-journal">জার্নাল আর্টিকেল</option><option value="book">বই</option><option value="chapter">বইয়ের অধ্যায়</option><option value="webpage">ওয়েবসাইট</option><option value="thesis">থিসিস</option><option value="report">রিপোর্ট</option><option value="paper-conference">কনফারেন্স পেপার</option></select>
 <input type="text" id="ma" class="wide" placeholder="লেখক: Rahman, Abdul; Roy, Ripa; World Health Organization" aria-label="লেখক">
@@ -90,35 +139,19 @@ summary{cursor:pointer;color:var(--acc);font-weight:500}
 </div>
 </details>
 
-<h2><i>৩</i>Word ফাইল দাও</h2>
-<button type="button" id="drop">
-<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h17l9 9v27H12zM29 6v9h9M25 22v13M19 30l6 6 6-6"/></svg>
-<b>ফাইল এখানে টেনে ছাড়ো</b>
-<small>অথবা ক্লিক করে বেছে নাও (.docx)</small>
-</button>
-<input type="file" id="file" accept=".docx" hidden>
-<details><summary>Word-এ কীভাবে লিখব?</summary>
-<div class="box">
-<div><code>[@10.1038/nature14539]</code> DOI দিয়ে</div>
-<div><code>[@PMID:26017442]</code> বা <code>[@ISBN:9780262035613]</code></div>
-<div><code>[@https://www.who.int/...]</code> ওয়েবসাইট</div>
-<div><code>[@r1]</code> নিচের লিস্টের যেকোনো রেফারেন্স</div>
-<div><code>[@r1; @r2]</code> একসাথে কয়েকটা</div>
-<div><code>[@r1, p. 12]</code> পৃষ্ঠা নম্বরসহ</div>
-<div><code>[@bibliography]</code> রেফারেন্স লিস্ট যেখানে চাও (না দিলে শেষে বসবে)</div>
-</div>
-</details>
-
-<div id="status" role="status" hidden></div>
-<div class="row" id="acts" style="margin-top:10px" hidden>
-<button type="button" class="b" id="down">Word ফাইল নামাও</button>
-<button type="button" class="chip" id="copy">পুরো লিস্ট কপি</button>
-<button type="button" class="chip" id="ris">RIS নামাও</button>
-<button type="button" class="chip" id="clear">সব মুছো</button>
+<div class="row" id="acts" hidden>
+<button type="button" class="b" id="down">Word ফাইল ডাউনলোড</button>
+<button type="button" class="chip" id="copy">লিস্ট কপি</button>
+<button type="button" class="chip" id="ris">RIS এক্সপোর্ট</button>
+<button type="button" class="chip" id="clear">সব মুছুন</button>
 </div>
 <div id="notes"></div>
 <div id="list"></div>
+<div class="empty">এখনো কোনো রেফারেন্স নেই।<br>উপরের বাক্সে যোগ করুন, অথবা সরাসরি Word ফাইল দিন।</div>
+</section>
+</div>
 </main>
+<footer>আপনার Word ফাইল কোথাও আপলোড হয় না, প্রসেসিং ব্রাউজারেই হয়। তথ্যসূত্র: Crossref, Wikipedia Citoid; স্টাইল: CSL।</footer>
 <div id="toast" role="status"></div>
 
 <script>
@@ -140,7 +173,7 @@ function button(text,cls,fn){const b=make('button',text,cls);b.type='button';b.o
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
 function status(t,busy){$('status').hidden=!t;$('status').textContent=t;$('status').classList.toggle('busy',!!busy)}
 /* one job at a time, so two clicks never mix their results */
-const job=fn=>queue=queue.then(fn).catch(e=>{console.error(e);status('কাজটা হয়নি: '+(e instanceof TypeError&&/fetch/i.test(e.message)?'ইন্টারনেট সংযোগ দেখো।':e.message))});
+const job=fn=>queue=queue.then(fn).catch(e=>{console.error(e);status('কাজটা হয়নি: '+(e instanceof TypeError&&/fetch/i.test(e.message)?'ইন্টারনেট সংযোগ দেখুন।':e.message))});
 async function get(url,opt){
   const r=await fetch(url,{signal:AbortSignal.timeout(30000),...opt});
   if(!r.ok)throw new Error(r.status==404?'পাওয়া যায়নি':'সার্ভার ত্রুটি '+r.status);
@@ -246,9 +279,9 @@ async function styleXml(id){
   return parent?styleXml(parent):xml;
 }
 async function engineFor(items){
-  if(!window.CSL)throw new Error('সাইটেশন ইঞ্জিন লোড হয়নি, ইন্টারনেট দেখে পেজটা আবার খোলো।');
+  if(!window.CSL)throw new Error('সাইটেশন ইঞ্জিন লোড হয়নি, ইন্টারনেট দেখে পেজটা আবার খুলুন।');
   const xml=await styleXml(styleId);
-  if(/<style[^>]*\sclass="note"/.test(xml))throw new Error('এটা ফুটনোট-ভিত্তিক স্টাইল, এই টুলে চলে না। অন্য স্টাইল নাও।');
+  if(/<style[^>]*\sclass="note"/.test(xml))throw new Error('এটা ফুটনোট-ভিত্তিক স্টাইল, এই টুলে চলে না। অন্য স্টাইল নিন।');
   const lang=xml.match(/default-locale="([^"]+)"/)?.[1]||'en-US';
   const locale=await getText(CDN+'locales@master/locales-'+lang+'.xml');
   const byId=Object.fromEntries(items.map(x=>[x.id,{...x.csl,id:x.id}]));
@@ -428,8 +461,8 @@ async function processDoc(auto){
   status('ফাইল পড়ছি…',true);
   const s=scan(doc);
   if(!s.tags.length){
-    if(!lib.length){status('ফাইলে কোনো [@…] ট্যাগ পাইনি। উপরে "Word-এ কীভাবে লিখব?" দেখো।');return}
-    status('ফাইলে ট্যাগ পাইনি, তাই নিচের লিস্টটা শেষে জুড়ে দিচ্ছি…',true);
+    if(!lib.length){status('ফাইলে কোনো [@…] ট্যাগ পাইনি। উপরে "ট্যাগ লেখার নিয়ম" দেখুন।');return}
+    status('ফাইলে ট্যাগ পাইনি, তাই লাইব্রেরির রেফারেন্সগুলো শেষে যোগ করছি…',true);
   }
   const clusters=[],used=new Set(),missing=new Set();
   let done=0;
@@ -454,7 +487,7 @@ async function processDoc(auto){
   out={blob,name:doc.name.replace(/\.docx$/i,'')+'-cited.docx'};
   await draw();
   if(auto)download(out.blob,out.name);
-  status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+(auto?`${out.name} ডাউনলোড হয়েছে।`:'নতুন স্টাইলের ফাইল নামিয়ে নাও।')+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখো।`:''));
+  status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+(auto?`${out.name} ডাউনলোড হয়েছে।`:'নতুন স্টাইলের ফাইল ডাউনলোড করুন।')+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখুন।`:''));
 }
 const refreshDoc=()=>doc?job(()=>processDoc(false)):job(draw);
 
@@ -468,8 +501,8 @@ async function draw(){
     const it=lib.find(x=>x.id==id),box=make('div','','box'),p=make('div','','entry'),row=make('div','','row');
     p.innerHTML=safe(r.entries[i]);
     row.append(button(`[@${id}] কপি`,'chip',()=>copy(`[@${id}]`)),
-      button('ঠিক করো','chip',()=>edit(it)),
-      button('মুছো','chip',()=>{lib=lib.filter(x=>x!==it);save();job(draw)}));
+      button('সম্পাদনা','chip',()=>edit(it)),
+      button('মুছুন','chip',()=>{lib=lib.filter(x=>x!==it);save();job(draw)}));
     box.append(p,row);
     if(it.csl.retracted){box.classList.add('warn');box.prepend(make('b','সাবধান: এই পেপার প্রত্যাহার করা হয়েছে (retracted)'))}
     $('list').append(box);
@@ -491,7 +524,7 @@ function drawNotes(){
 
 async function addLines(){
   const lines=$('text').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  if(!lines.length){toast('আগে কিছু পেস্ট করো');return}
+  if(!lines.length){toast('আগে কিছু পেস্ট করুন');return}
   $('choices').textContent='';problems=[];
   let added=0;const failed=[];
   for(const [i,line] of lines.entries()){
@@ -507,7 +540,7 @@ async function addLines(){
   $('text').value=failed.join('\n');
   await draw();
   const asked=$('choices').children.length;
-  status(`${added}টা যোগ হয়েছে।`+(asked?` ${asked}টার জন্য উপরে সঠিকটা বেছে দাও।`:'')+(failed.length?` ${failed.length}টা পাওয়া যায়নি, বাক্সে রেখে দিলাম।`:''));
+  status(`${added}টা যোগ হয়েছে।`+(asked?` ${asked}টার জন্য সঠিকটি বেছে দিন।`:'')+(failed.length?` ${failed.length}টা পাওয়া যায়নি, বাক্সে রেখে দিলাম।`:''));
 }
 function choose(line,hits){
   const box=make('div','','box');
@@ -536,7 +569,7 @@ function edit(it){
 }
 $('msave').onclick=()=>{
   const v=id=>$(id).value.trim();
-  if(!v('mti')){toast('শিরোনাম দাও');return}
+  if(!v('mti')){toast('শিরোনাম দিন');return}
   const old=lib.find(x=>x.id==editing);
   const author=v('ma').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const [f,...g]=x.split(',');return g.length?{family:f.trim(),given:g.join(',').trim()}:{literal:f}});
   const k=v('md')?identify(v('md')):null;
@@ -589,7 +622,7 @@ async function takeRis(file){
   if(!items.length){status('এই ফাইলে কোনো রেফারেন্স পাইনি।');return}
   items.forEach(x=>addItem(x));
   await draw();
-  status(`${items.length}টা রেফারেন্স আনা হয়েছে। লিস্ট থেকে [@r…] কপি করে Word-এ বসাও।`);
+  status(`${items.length}টা রেফারেন্স আনা হয়েছে। লিস্ট থেকে [@r…] কপি করে Word-এ বসান।`);
 }
 function toRis(){
   const code=Object.fromEntries(Object.entries(RISTYPE).map(([a,b])=>[b,a]));
@@ -626,7 +659,7 @@ $('styleq').oninput=async()=>{
     const hits=all.filter(s=>words.every(w=>s.title.toLowerCase().includes(w))).sort((a,b)=>a.title.length-b.title.length).slice(0,8);
     $('stylehits').textContent=hits.length?'':'এই নামে স্টাইল পাইনি।';
     for(const h of hits)$('stylehits').append(button(h.title,'chip',()=>setStyle(h.name,h.title)));
-  }catch{$('stylehits').textContent='স্টাইলের তালিকা আনা যায়নি, ইন্টারনেট দেখো।'}
+  }catch{$('stylehits').textContent='স্টাইলের তালিকা আনা যায়নি, ইন্টারনেট সংযোগ দেখুন।'}
 };
 
 /* ---------- inputs ---------- */
@@ -635,16 +668,16 @@ async function copy(text,html){
     if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
     else await navigator.clipboard.writeText(text);
     toast('কপি হয়েছে');
-  }catch{toast('কপি হয়নি, সিলেক্ট করে কপি করো')}
+  }catch{toast('কপি হয়নি, সিলেক্ট করে কপি করুন')}
 }
 function takeFile(f){
   if(!f)return;
   if(/\.(ris|txt)$/i.test(f.name))return job(()=>takeRis(f));
-  if(!/\.docx$/i.test(f.name)){status('শুধু .docx বা .ris ফাইল চলবে। পুরনো .doc হলে Word-এ "Save As" দিয়ে .docx বানাও।');return}
+  if(!/\.docx$/i.test(f.name)){status('শুধু .docx বা .ris ফাইল চলবে। পুরনো .doc হলে Word-এ "Save As" দিয়ে .docx বানান।');return}
   job(async()=>{
     doc=null;out=null;
     let d;
-    try{d=await openDocx(f)}catch{status('ফাইল পড়া যায়নি। সঠিক .docx ফাইল দাও (পাসওয়ার্ড থাকলে খুলে নাও)।');return}
+    try{d=await openDocx(f)}catch{status('ফাইল পড়া যায়নি। সঠিক .docx ফাইল দিন (পাসওয়ার্ড থাকলে সরিয়ে নিন)।');return}
     doc=d;await processDoc(true);
   });
 }
@@ -663,7 +696,7 @@ $('copy').onclick=()=>{
 };
 $('ris').onclick=()=>download(new Blob([toRis()]),'references.ris');
 $('clear').onclick=()=>{
-  if(!confirm('সেভ করা সব রেফারেন্স মুছে যাবে। মুছব?'))return;
+  if(!confirm('সেভ করা সব রেফারেন্স মুছে যাবে। মুছবেন?'))return;
   lib=[];save();doc=null;out=null;problems=[];$('choices').textContent='';status('');job(draw);
 };
 
