@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>সহজ সাইটেশন</title>
+<title>সূত্র — এক ক্লিকে সাইটেশন</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>var module={};</script>
@@ -58,6 +58,10 @@ details .box div{padding:3px 0}
 #clear{margin-left:auto;color:var(--mute)}
 .box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere;animation:in .25s both}
 .box .chip{padding:3px 10px;font-size:.8rem}
+#health h3{margin:0 0 4px;font-size:.95rem}
+#health ul{margin:6px 0 0;padding-left:18px}
+#health .chip{margin-left:6px}
+.box a{color:var(--acc);font-size:.8rem;font-weight:500;align-self:center}
 .warn{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
 .entry{margin:0 0 8px;color:var(--ink)}
 .entry .csl-left-margin{display:inline;margin-right:8px}
@@ -76,11 +80,11 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 </head>
 <body>
 <header><div class="bar">
-<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--acc)"/><path d="M11 9H8v14h3M21 9h3v14h-3M13 16h6" fill="none" stroke="var(--on)" stroke-width="2.4"/></svg>সহজ সাইটেশন</div>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--acc)"/><path d="M11 9H8v14h3M21 9h3v14h-3M13 16h6" fill="none" stroke="var(--on)" stroke-width="2.4"/></svg>সূত্র</div>
 <a href="https://jr-nil-roy.github.io/citation-tool/manual.html" target="_blank" rel="noopener">ব্যবহার বিধি</a>
 </div></header>
 <main class="wrap">
-<h1>Word ডকুমেন্টে স্বয়ংক্রিয় সাইটেশন</h1>
+<h1>লেখা আপনার, সূত্র সাজাবে "সূত্র"</h1>
 <p class="sub">স্টাইল বেছে ফাইল দিন, তারপর "সাইটেশন বসান" চাপুন। সাইটেশন ও রেফারেন্স লিস্ট বসানো নতুন ফাইল পাবেন; ছবি, টেবিল ও ফরম্যাট অপরিবর্তিত থাকবে।</p>
 <div class="cols">
 <div>
@@ -100,6 +104,7 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 <small>অথবা ক্লিক করে বেছে নিন (.docx)</small>
 </button>
 <input type="file" id="file" accept=".docx" hidden>
+<div class="row" style="margin-top:10px"><button type="button" class="chip" id="sample">প্রথমবার? নমুনা Word ফাইল নিন</button></div>
 <div id="picked" class="box" hidden></div>
 <div class="row" style="margin-top:12px">
 <button type="button" class="b" id="run" hidden>সাইটেশন বসান</button>
@@ -150,6 +155,8 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 <button type="button" class="chip" id="clear">সব মুছুন</button>
 </div>
 <div id="notes"></div>
+<div id="health" class="box" hidden></div>
+<input type="text" id="find" placeholder="লাইব্রেরিতে খুঁজুন: লেখক, শিরোনাম, সাল" aria-label="লাইব্রেরিতে খোঁজা" style="margin-top:12px" hidden>
 <div id="list"></div>
 <div class="empty">এখনো কোনো রেফারেন্স নেই।<br>উপরের বাক্সে যোগ করুন, অথবা সরাসরি Word ফাইল দিন।</div>
 </section>
@@ -500,6 +507,8 @@ const refreshDoc=()=>job(async()=>{await draw();rerunHint()});
 async function draw(){
   $('acts').hidden=!lib.length;
   drawNotes();
+  health();
+  $('find').hidden=lib.length<5;if($('find').hidden)$('find').value='';
   if(!lib.length){$('list').textContent='';return}
   const r=await render(lib,[]);
   $('list').textContent='';
@@ -509,11 +518,61 @@ async function draw(){
     row.append(button(`[@${id}] কপি`,'chip',()=>copy(`[@${id}]`)),
       button('সম্পাদনা','chip',()=>edit(it)),
       button('মুছুন','chip',()=>{lib=lib.filter(x=>x!==it);save();job(draw)}));
+    const link=it.csl.DOI?'https://doi.org/'+it.csl.DOI:it.csl.URL;
+    if(/^https?:\/\//i.test(link||'')){const a=make('a','মূল লেখা খুলুন ↗');a.href=link;a.target='_blank';a.rel='noopener';row.append(a)}
     box.append(p,row);
     if(it.csl.retracted){box.classList.add('warn');box.prepend(make('b','সাবধান: এই পেপার প্রত্যাহার করা হয়েছে (retracted)'))}
     $('list').append(box);
   });
+  filter();
 }
+function filter(){
+  const q=$('find').value.trim().toLowerCase();
+  for(const box of $('list').children)box.hidden=!box.textContent.toLowerCase().includes(q);
+}
+$('find').oninput=filter;
+
+/* things worth checking before the document is submitted */
+function health(){
+  const box=$('health');box.textContent='';box.hidden=!lib.length;
+  if(!lib.length)return;
+  const now=new Date().getFullYear(),year=x=>+x.csl.issued?.['date-parts']?.[0]?.[0]||0;
+  const issues=[],seen={};
+  for(const it of lib){
+    const c=it.csl,miss=[];
+    if(c.retracted)issues.push({it,text:'প্রত্যাহার করা (retracted) পেপার'});
+    if(!c.author?.length&&!c.editor?.length&&c.type!='webpage')miss.push('লেখক');
+    if(!year(it)&&c.type!='webpage')miss.push('সাল');
+    if(c.type=='article-journal'){
+      if(!c['container-title'])miss.push('জার্নাল');
+      if(!c.volume)miss.push('ভলিউম');
+      if(!c.page)miss.push('পৃষ্ঠা');
+    }
+    if(miss.length)issues.push({it,text:'তথ্য নেই: '+miss.join(', ')});
+    const t=(c.title||'').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'')+'|'+year(it)+'|'+c.type;
+    if(seen[t])issues.push({it,text:`[@${seen[t]}] এর সাথে একই শিরোনাম, দুইবার যোগ হয়েছে কি না দেখুন`});else seen[t]=it.id;
+  }
+  const dated=lib.filter(year),recent=dated.filter(x=>year(x)>now-5).length;
+  box.append(make('h3','রেফারেন্স যাচাই'),make('div',`মোট ${lib.length}টি`+(dated.length?` · গত ৫ বছরের ${Math.round(100*recent/dated.length)}%`:'')+(issues.length?` · ${issues.length}টি বিষয় দেখে নিন`:' · কোনো সমস্যা ধরা পড়েনি'),'mute'));
+  if(!issues.length)return;
+  const ul=make('ul');
+  for(const {it,text} of issues){
+    const li=make('li',`[@${it.id}] ${text}`);
+    li.append(button('সম্পাদনা','chip',()=>edit(it)));ul.append(li);
+  }
+  box.append(ul);
+}
+
+/* a ready-made document so a first-time user can try the whole thing */
+$('sample').onclick=()=>job(async()=>{
+  const zip=new JSZip(),R='http://schemas.openxmlformats.org/';
+  const para=t=>`<w:p><w:r><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
+  zip.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  zip.file('_rels/.rels',`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="${W}"><w:body>${para('Sample document')}${para('Deep learning has changed many fields [@10.1038/nature14539].')}${para('The double helix was described in 1953 [@10.1038/171737a0].')}</w:body></w:document>`);
+  download(await zip.generateAsync({type:'blob'}),'sutro-sample.docx');
+  status('নমুনা ফাইল ডাউনলোড হয়েছে। এবার সেটাই উপরের বাক্সে দিয়ে "সাইটেশন বসান" চাপুন।');
+});
 /* keep only formatting tags from the engine's HTML */
 function safe(html){
   const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
