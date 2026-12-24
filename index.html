@@ -22,6 +22,28 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 .word{font:900 1.35rem 'Noto Serif Bengali',serif;line-height:1}
 .word i{font-style:normal;font-weight:500;color:#f59e0b;margin:0 2px}
 .word sup{font:700 .65rem Inter,sans-serif;color:#f59e0b;vertical-align:top}
+.brand{color:inherit!important;text-decoration:none}
+nav{display:flex;align-items:center;gap:18px}
+nav .b,.cta{display:inline-block;text-decoration:none;color:var(--on)!important;border-radius:8px}
+.cta{padding:12px 26px;font-size:1rem}
+.hero{background:linear-gradient(135deg,#2b3fae,#171c4a);color:#fff;text-align:center;padding:64px 20px}
+.hero h1{font-size:2.3rem;color:#fff}
+.hero p{max-width:620px;margin:14px auto 26px;color:#cdd5ff;font-size:1.05rem}
+.hero .cta{background:#ffb627;border-color:#ffb627;color:#171c4a!important}
+.hero .ghost{display:inline-block;margin-left:10px;padding:11px 22px;border:1px solid #7f8fe0;border-radius:8px;color:#fff;text-decoration:none;font-weight:600}
+.sec{max-width:1120px;margin:auto;padding:44px 20px 0}
+.sec>h2{font-size:1.35rem;text-align:center;margin-bottom:22px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tiles .card{margin:0}
+.tiles p{margin:6px 0 0;color:var(--mute);font-size:.92rem}
+.num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:700;margin-bottom:10px}
+.faq{max-width:760px;margin:auto}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 10px}
+.faq p{margin:8px 0 0;color:var(--mute)}
+.end{text-align:center;padding:44px 20px}
+@media(max-width:860px){.tiles{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:1.7rem}.hero .ghost{margin:10px 0 0}}
+nav a{white-space:nowrap}
+@media(max-width:520px){nav a:not(.b){display:none}nav .b{padding:6px 10px;font-size:.8rem}}
 .brand svg{width:30px;height:30px}
 header a{color:var(--mute);text-decoration:none;font-weight:500}
 header a:hover{color:var(--acc)}
@@ -85,11 +107,29 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 </head>
 <body>
 <header><div class="bar">
-<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true" style="width:36px;height:36px"><defs><linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset=".55" stop-color="#2b2f8f"/><stop offset="1" stop-color="#141a4a"/></linearGradient><linearGradient id="gB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9f1c"/><stop offset="1" stop-color="#ffe08a"/></linearGradient><linearGradient id="pB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd8ff"/></linearGradient><radialGradient id="hB" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#8fe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/></radialGradient><filter id="sB" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#050a2e" flood-opacity=".45"/></filter></defs><rect width="240" height="240" rx="56" fill="url(#bgB)"/><rect width="240" height="240" rx="56" fill="url(#hB)"/><g filter="url(#sB)"><rect x="58" y="44" width="112" height="146" rx="14" fill="#7f95ee" transform="rotate(-11 114 117)"/><rect x="64" y="46" width="112" height="146" rx="14" fill="#b9c6fb" transform="rotate(-4 120 119)"/><path d="M84 46h70l36 36v100a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14V60a14 14 0 0 1 14-14z" fill="url(#pB)"/><path d="M154 46v26a10 10 0 0 0 10 10h26z" fill="#8c9ff0"/></g><g fill="none" stroke="#2b2f8f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M108 100H96v48h12M152 100h12v48h-12"/></g><path d="M122 113l12-8v40" fill="none" stroke="url(#gB)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 46h24v44l-12-10-12 10z" fill="url(#gB)"/><g stroke="#aab6ee" stroke-width="6" stroke-linecap="round"><path d="M94 166h70M94 180h46"/></g></svg><span class="word"><i>[</i>সূত্র<i>]</i><sup>1</sup></span></div>
-<a href="https://jr-nil-roy.github.io/citation-tool/manual.html" target="_blank" rel="noopener">ব্যবহার বিধি</a>
+<a class="brand" href="#home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true" style="width:36px;height:36px"><defs><linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset=".55" stop-color="#2b2f8f"/><stop offset="1" stop-color="#141a4a"/></linearGradient><linearGradient id="gB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9f1c"/><stop offset="1" stop-color="#ffe08a"/></linearGradient><linearGradient id="pB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd8ff"/></linearGradient><radialGradient id="hB" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#8fe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/></radialGradient><filter id="sB" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#050a2e" flood-opacity=".45"/></filter></defs><rect width="240" height="240" rx="56" fill="url(#bgB)"/><rect width="240" height="240" rx="56" fill="url(#hB)"/><g filter="url(#sB)"><rect x="58" y="44" width="112" height="146" rx="14" fill="#7f95ee" transform="rotate(-11 114 117)"/><rect x="64" y="46" width="112" height="146" rx="14" fill="#b9c6fb" transform="rotate(-4 120 119)"/><path d="M84 46h70l36 36v100a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14V60a14 14 0 0 1 14-14z" fill="url(#pB)"/><path d="M154 46v26a10 10 0 0 0 10 10h26z" fill="#8c9ff0"/></g><g fill="none" stroke="#2b2f8f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M108 100H96v48h12M152 100h12v48h-12"/></g><path d="M122 113l12-8v40" fill="none" stroke="url(#gB)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 46h24v44l-12-10-12 10z" fill="url(#gB)"/><g stroke="#aab6ee" stroke-width="6" stroke-linecap="round"><path d="M94 166h70M94 180h46"/></g></svg><span class="word"><i>[</i>সূত্র<i>]</i><sup>1</sup></span></a>
+<nav><a href="https://jr-nil-roy.github.io/citation-tool/manual.html" target="_blank" rel="noopener">ব্যবহার বিধি</a>
+<a class="b" id="gonav" href="#app">সাইটেশন যোগ করুন</a></nav>
 </div></header>
-<main class="wrap">
-<h1>লেখা আপনার, সূত্র সাজাবে "সূত্র"</h1>
+<div id="home">
+<section class="hero">
+<h1>লেখায় মন দিন, রেফারেন্স সামলাবে সূত্র</h1>
+<p>আপনার Word ফাইলে সাইটেশন বসানো আর রেফারেন্স লিস্ট বানানোর টুল। কিছু ইনস্টল করতে হয় না, অ্যাকাউন্টও লাগে না।</p>
+<a class="b cta" href="#app">সাইটেশন যোগ করুন</a>
+<a class="ghost" href="manual.html" target="_blank" rel="noopener">ব্যবহার বিধি পড়ুন</a>
+</section>
+<section class="sec"><h2>যেভাবে কাজ করে</h2><div class="tiles"><div class="card"><span class="num">১</span><h2>ট্যাগ লিখুন</h2><p>Word-এ যেখানে রেফারেন্স দরকার, সেখানে DOI দিয়ে ট্যাগ লিখুন: <code>[@10.1038/nature14539]</code></p></div><div class="card"><span class="num">২</span><h2>ফাইল দিন</h2><p>সাইটেশন স্টাইল বেছে .docx ফাইলটা দিন। ট্যাগে ভুল থাকলে আগেই দেখিয়ে দেবে।</p></div><div class="card"><span class="num">৩</span><h2>বোতাম চাপুন</h2><p>"সাইটেশন বসান" চাপলেই সাইটেশন আর রেফারেন্স লিস্টসহ নতুন ফাইল ডাউনলোড হবে।</p></div></div></section>
+<section class="sec"><h2>যা যা পাবেন</h2><div class="tiles"><div class="card"><h2>১০,০০০+ স্টাইল</h2><p>APA, Vancouver, Harvard, IEEE, Nature, AMA, MLA, Chicago, আর নাম দিয়ে খুঁজে জার্নালের নিজের স্টাইল।</p></div><div class="card"><h2>যেকোনো সোর্স</h2><p>DOI, PMID, ISBN, ওয়েবসাইটের লিংক, arXiv অথবা শুধু পেপারের নাম।</p></div><div class="card"><h2>PDF থেকে যোগ</h2><p>পেপারের PDF টেনে দিন, DOI পড়ে তথ্য নিয়ে আসবে।</p></div><div class="card"><h2>ফাইল অক্ষত</h2><p>ছবি, টেবিল আর ফরম্যাট যেমন ছিল তেমনই থাকে।</p></div><div class="card"><h2>রেফারেন্স যাচাই</h2><p>প্রত্যাহার করা পেপার, বাদ পড়া তথ্য আর দুইবার যোগ হওয়া রেফারেন্স দেখায়।</p></div><div class="card"><h2>প্রজেক্ট ও ইমপোর্ট</h2><p>থিসিস আর পেপারের আলাদা লাইব্রেরি। Mendeley বা Zotero থেকে RIS ফাইলে আনা যায়।</p></div></div></section>
+<section class="sec"><h2>সাধারণ প্রশ্ন</h2><div class="faq">
+<details><summary>খরচ আছে?</summary><p>না। শুধু ব্রাউজার আর ইন্টারনেট লাগে।</p></details>
+<details><summary>আমার ফাইল কোথাও আপলোড হয়?</summary><p>না, Word আর PDF ফাইল আপনার ব্রাউজারেই পড়া হয়। তথ্য খোঁজার জন্য DOI, লিংক বা পেপারের নাম অনলাইন সার্ভিসে যায়। PDF-এ DOI না পেলে তার শিরোনাম বা শুরুর কিছু লেখা Crossref-এ পাঠানো হয়।</p></details>
+<details><summary>রেফারেন্সের তথ্য কি সবসময় নির্ভুল?</summary><p>তথ্য আসে Crossref-এর মতো অনলাইন উৎস থেকে, সেখানে মাঝে মাঝে ভুল থাকে। জমা দেওয়ার আগে লিস্টটা একবার মিলিয়ে নিন।</p></details>
+<details><summary>আমার লাইব্রেরি কোথায় থাকে?</summary><p>শুধু এই ব্রাউজারে। অন্য কম্পিউটারে নিতে RIS এক্সপোর্ট ব্যবহার করুন।</p></details>
+</div></section>
+<div class="end"><a class="b cta" href="#app">সাইটেশন যোগ করুন</a></div>
+</div>
+<main class="wrap" id="app" hidden>
+<h1>সাইটেশন যোগ করুন</h1>
 <p class="sub">স্টাইল বেছে ফাইল দিন, তারপর "সাইটেশন বসান" চাপুন। সাইটেশন ও রেফারেন্স লিস্ট বসানো নতুন ফাইল পাবেন; ছবি, টেবিল ও ফরম্যাট অপরিবর্তিত থাকবে।</p>
 <div class="cols">
 <div>
@@ -816,6 +856,7 @@ async function takePdfs(files){
   status(`PDF থেকে ${added}টা যোগ হয়েছে।`+(asked?` ${asked}টার জন্য সঠিকটি বেছে দিন।`:'')+(problems.length?` ${problems.length}টা পড়া যায়নি, নিচে দেখুন।`:''));
 }
 function takeFiles(list){
+  location.hash='app';
   const files=[...list],pdfs=files.filter(f=>/\.pdf$/i.test(f.name));
   if(pdfs.length)job(()=>takePdfs(pdfs));
   else takeFile(files[0]);
@@ -823,6 +864,14 @@ function takeFiles(list){
 $('pdfbtn').onclick=()=>$('pdffile').click();
 $('pdffile').onchange=()=>{takeFiles($('pdffile').files);$('pdffile').value=''};
 drawProjects();
+
+/* ---------- home page and tool page ---------- */
+function route(){
+  const tool=location.hash=='#app';
+  $('app').hidden=!tool;$('home').hidden=tool;$('gonav').hidden=tool;
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
 
 /* ---------- inputs ---------- */
 async function copy(text,html){
