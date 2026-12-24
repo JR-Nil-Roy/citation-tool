@@ -127,9 +127,16 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 <section class="card">
 <h2>রেফারেন্স লাইব্রেরি</h2>
 <p class="hint">ঐচ্ছিক। ডকুমেন্টে DOI লেখা থাকলে আলাদা করে যোগ করতে হবে না।</p>
+<div class="row" style="flex-wrap:nowrap;margin-bottom:10px">
+<select id="project" aria-label="প্রজেক্ট"></select>
+<button type="button" class="chip" id="newproj" style="white-space:nowrap">+ নতুন প্রজেক্ট</button>
+<button type="button" class="chip" id="delproj">বাদ দিন</button>
+</div>
 <textarea id="text" rows="3" aria-label="রেফারেন্স" placeholder="DOI, PMID, ISBN, লিংক, arXiv অথবা পেপারের নাম (প্রতি লাইনে একটি)"></textarea>
 <div class="row" style="margin-top:10px">
 <button type="button" class="b" id="add">খুঁজে যোগ করুন</button>
+<button type="button" class="chip" id="pdfbtn">PDF থেকে যোগ করুন</button>
+<input type="file" id="pdffile" accept=".pdf" multiple hidden>
 <button type="button" class="chip" id="risbtn">RIS ইমপোর্ট (Mendeley / Zotero)</button>
 <input type="file" id="risfile" accept=".ris,.txt" hidden>
 </div>
@@ -176,7 +183,10 @@ const BIBTAG=/^\s*\[\s*@?(?:bibliography|references|রেফারেন্স)
 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let lib=load('lib3',[]),styleId=load('style3','apa'),styleName=load('styleName3','APA 7');
+const DEFAULT='সাধারণ';
+let projects=load('projects',[DEFAULT]),project=load('project',DEFAULT);
+const libKey=()=>project==DEFAULT?'lib3':'lib3:'+project;
+let lib=load(libKey(),[]),styleId=load('style3','apa'),styleName=load('styleName3','APA 7');
 let doc=null,ran=false,editing=null,queue=Promise.resolve(),styleIndex=null,toastTimer,problems=[];
 
 /* ---------- small helpers ---------- */
@@ -257,7 +267,7 @@ async function search(line){
 }
 
 /* ---------- library ---------- */
-const save=()=>store('lib3',lib);
+const save=()=>store(libKey(),lib);
 const same=(a,b)=>a.DOI&&b.DOI?a.DOI.toLowerCase()==b.DOI.toLowerCase():!a.DOI&&!b.DOI&&a.title.toLowerCase()==b.title.toLowerCase()&&String(a.issued?.['date-parts']?.[0]?.[0])==String(b.issued?.['date-parts']?.[0]?.[0]);
 function addItem(csl,alias){
   let it=lib.find(x=>same(x.csl,csl));
@@ -728,6 +738,88 @@ $('styleq').oninput=async()=>{
   }catch{$('stylehits').textContent='স্টাইলের তালিকা আনা যায়নি, ইন্টারনেট সংযোগ দেখুন।'}
 };
 
+/* ---------- projects ---------- */
+function drawProjects(){
+  $('project').textContent='';
+  for(const p of projects)$('project').add(new Option('প্রজেক্ট: '+p,p));
+  $('project').value=project;$('delproj').hidden=project==DEFAULT;
+}
+function openProject(name){
+  job(async()=>{
+    project=name;store('project',name);lib=load(libKey(),[]);
+    ran=false;editing=null;problems=[];$('choices').textContent='';$('find').value='';status('');
+    drawProjects();await draw();
+  });
+}
+$('project').onchange=()=>openProject($('project').value);
+$('newproj').onclick=()=>{
+  const name=(prompt('প্রজেক্টের নাম (যেমন: থিসিস)')||'').trim();
+  if(!name)return;
+  if(!projects.includes(name)){projects.push(name);store('projects',projects)}
+  openProject(name);
+};
+$('delproj').onclick=()=>{
+  if(!confirm(`"${project}" প্রজেক্ট আর তার রেফারেন্স মুছে যাবে। মুছবেন?`))return;
+  try{localStorage.removeItem(libKey())}catch{}
+  projects=projects.filter(p=>p!=project);store('projects',projects);openProject(DEFAULT);
+};
+
+/* ---------- references from PDF files ---------- */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfLoad=null;
+const loadPdfJs=()=>pdfLoad??=new Promise((ok,no)=>{
+  const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';
+  sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok()};
+  sc.onerror=()=>{pdfLoad=null;no(new Error('PDF পড়ার অংশ লোড হয়নি, ইন্টারনেট দেখুন।'))};
+  document.head.append(sc);
+});
+const squash=t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+async function readPdf(file){
+  await loadPdfJs();
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const meta=await pdf.getMetadata().catch(()=>({}));
+  let text='';
+  for(let n=1;n<=Math.min(2,pdf.numPages);n++){
+    const c=await (await pdf.getPage(n)).getTextContent();
+    text+=c.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')+'\n';
+  }
+  await pdf.destroy();
+  const info=JSON.stringify([meta.info||{},meta.metadata?.getAll?.()||{}]).replace(/\\\//g,'/');
+  const doi=(info.match(/10\.\d{4,9}\/[^\s"\\<>,}]+/)||text.match(/10\.\d{4,9}\/[^\s"<>]+/))?.[0];
+  const arxiv=text.match(/arXiv:\s*(\d{4}\.\d{4,5})/i)?.[1];
+  return {text,doi:doi?trimDoi(doi):arxiv?'10.48550/arxiv.'+arxiv:'',title:(meta.info?.Title||'').trim()};
+}
+async function takePdfs(files){
+  problems=[];$('choices').textContent='';
+  let added=0;
+  for(const [i,f] of files.entries()){
+    status(`PDF পড়ছি ${i+1}/${files.length}: ${f.name}`,true);
+    try{
+      const pdf=await readPdf(f);
+      let found=null;
+      if(pdf.doi){try{found=await lookup({type:'doi',id:pdf.doi})}catch{}}
+      /* only add by itself when the title really is in this PDF */
+      if(found&&found.title&&squash(pdf.text).includes(squash(found.title))){addItem(found,'doi:'+pdf.doi);added++;continue}
+      const guess=pdf.title.length>15?pdf.title:pdf.text.replace(/\s+/g,' ').slice(0,200).trim();
+      const hits=guess?(await search(guess)).hits:[];
+      const options=found?[found,...hits.filter(h=>!same(h,found))]:hits;
+      if(options.length)choose(f.name,options);
+      else problems.push({text:`${f.name}: তথ্য বের করা যায়নি (স্ক্যান করা PDF হতে পারে)। DOI বা নাম লিখে যোগ করুন।`});
+    }catch(e){problems.push({text:`${f.name}: ${e.message}`})}
+  }
+  await draw();rerunHint();$('status').scrollIntoView({block:'nearest'});
+  const asked=$('choices').children.length;
+  status(`PDF থেকে ${added}টা যোগ হয়েছে।`+(asked?` ${asked}টার জন্য সঠিকটি বেছে দিন।`:'')+(problems.length?` ${problems.length}টা পড়া যায়নি, নিচে দেখুন।`:''));
+}
+function takeFiles(list){
+  const files=[...list],pdfs=files.filter(f=>/\.pdf$/i.test(f.name));
+  if(pdfs.length)job(()=>takePdfs(pdfs));
+  else takeFile(files[0]);
+}
+$('pdfbtn').onclick=()=>$('pdffile').click();
+$('pdffile').onchange=()=>{takeFiles($('pdffile').files);$('pdffile').value=''};
+drawProjects();
+
 /* ---------- inputs ---------- */
 async function copy(text,html){
   try{
@@ -792,7 +884,7 @@ $('risbtn').onclick=()=>$('risfile').click();
 $('risfile').onchange=()=>{takeFile($('risfile').files[0]);$('risfile').value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
-addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');takeFile(e.dataTransfer.files[0])});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');takeFiles(e.dataTransfer.files)});
 $('add').onclick=()=>job(addLines);
 $('copy').onclick=()=>{
   const items=[...$('list').querySelectorAll('.entry')];
@@ -800,7 +892,7 @@ $('copy').onclick=()=>{
 };
 $('ris').onclick=()=>download(new Blob([toRis()]),'references.ris');
 $('clear').onclick=()=>{
-  if(!confirm('সেভ করা সব রেফারেন্স মুছে যাবে। মুছবেন?'))return;
+  if(!confirm(`"${project}" প্রজেক্টের সব রেফারেন্স মুছে যাবে। মুছবেন?`))return;
   lib=[];save();clearFile();$('choices').textContent='';status('');job(draw);
 };
 
