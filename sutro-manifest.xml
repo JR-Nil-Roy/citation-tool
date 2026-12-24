@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>7b0f6c2e-4a1d-4e8b-9c35-5d2a8f61b4a9</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>JR-Nil-Roy</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Sutro Citation"/>
+  <Description DefaultValue="Insert citations and a reference list inside Word."/>
+  <IconUrl DefaultValue="https://jr-nil-roy.github.io/citation-tool/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://jr-nil-roy.github.io/citation-tool/icon-64.png"/>
+  <SupportUrl DefaultValue="https://jr-nil-roy.github.io/citation-tool/manual.html"/>
+  <Hosts><Host Name="Document"/></Hosts>
+  <DefaultSettings><SourceLocation DefaultValue="https://jr-nil-roy.github.io/citation-tool/addin.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts><Host xsi:type="Document"><DesktopFormFactor>
+      <FunctionFile resid="url"/>
+      <ExtensionPoint xsi:type="PrimaryCommandSurface">
+        <OfficeTab id="TabHome">
+          <Group id="sutro.group">
+            <Label resid="name"/>
+            <Icon><bt:Image size="16" resid="i16"/><bt:Image size="32" resid="i32"/><bt:Image size="80" resid="i80"/></Icon>
+            <Control xsi:type="Button" id="sutro.open">
+              <Label resid="name"/>
+              <Supertip><Title resid="name"/><Description resid="tip"/></Supertip>
+              <Icon><bt:Image size="16" resid="i16"/><bt:Image size="32" resid="i32"/><bt:Image size="80" resid="i80"/></Icon>
+              <Action xsi:type="ShowTaskpane"><TaskpaneId>sutro.pane</TaskpaneId><SourceLocation resid="url"/></Action>
+            </Control>
+          </Group>
+        </OfficeTab>
+      </ExtensionPoint>
+    </DesktopFormFactor></Host></Hosts>
+    <Resources>
+      <bt:Images><bt:Image id="i16" DefaultValue="https://jr-nil-roy.github.io/citation-tool/icon-16.png"/><bt:Image id="i32" DefaultValue="https://jr-nil-roy.github.io/citation-tool/icon-32.png"/><bt:Image id="i80" DefaultValue="https://jr-nil-roy.github.io/citation-tool/icon-80.png"/></bt:Images>
+      <bt:Urls><bt:Url id="url" DefaultValue="https://jr-nil-roy.github.io/citation-tool/addin.html"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="name" DefaultValue="Sutro"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="tip" DefaultValue="Open the Sutro citation panel"/></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>সূত্র — Word অ্যাড-ইন</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script>var module={};</script>
+<script src="https://cdn.jsdelivr.net/npm/citeproc@2.4.63/citeproc_commonjs.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#111827;--mute:#5b6472;--line:#e3e6eb;--strong:#c9ced7;--acc:#1e4fa3;--hover:#173f85;--soft:#eef3fb;--on:#fff;--warn:#8a4b06;--warnbg:#fdf6e7;--warnline:#f0ddb0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1116;--card:#161a21;--ink:#e7eaf0;--mute:#9aa3b2;--line:#272d37;--strong:#3a4250;--acc:#7ea6ee;--hover:#9bbcf5;--soft:#1b2538;--on:#0b1220;--warn:#f2c47a;--warnbg:#2a2213;--warnline:#4a3a1c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,'Noto Sans Bengali',system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar,.wrap,footer{max-width:1120px;margin:auto;padding-left:20px;padding-right:20px}
+.bar{height:60px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.brand svg{width:30px;height:30px}
+header a{color:var(--mute);text-decoration:none;font-weight:500}
+header a:hover{color:var(--acc)}
+.wrap{padding-top:32px}
+h1{margin:0;font-size:1.65rem;line-height:1.35;font-weight:700}
+.sub{margin:6px 0 24px;color:var(--mute);max-width:640px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 1px 2px rgb(16 24 40/.04)}
+h2{font-size:1rem;font-weight:600;margin:0 0 4px}
+.hint{margin:0 0 14px;color:var(--mute);font-size:.9rem}
+code{background:var(--soft);border-radius:4px;padding:1px 6px;font-size:.85rem}
+button{font:500 .875rem Inter,'Noto Sans Bengali',sans-serif;cursor:pointer;color:var(--ink);transition:background .15s,border-color .15s}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.b{border:1px solid var(--acc);border-radius:8px;padding:8px 16px;background:var(--acc);color:var(--on);font-weight:600}
+.b:hover{background:var(--hover)}
+.b:disabled{opacity:.5;cursor:default}
+.chip{border:1px solid var(--strong);background:var(--card);border-radius:8px;padding:6px 12px}
+.chip:hover{border-color:var(--acc);background:var(--soft)}
+.chip.on{background:var(--soft);color:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+textarea,input[type=text],select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--strong);border-radius:8px;padding:9px 12px;font:inherit}
+textarea{resize:vertical;display:block}
+#styleq{margin-top:12px}
+#stylehits:not(:empty),#choices:not(:empty){margin-top:10px}
+#drop{display:block;width:100%;background:var(--bg);border:1.5px dashed var(--strong);border-radius:10px;padding:28px 16px;text-align:center}
+#drop:hover,#drop.over{background:var(--soft);border-color:var(--acc)}
+#drop svg{width:36px;height:36px;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#drop b{display:block;font-size:1rem;font-weight:600;margin-top:6px}
+#drop small{color:var(--mute)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--acc);font-weight:500;font-size:.9rem}
+details .box div{padding:3px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.grid .wide{grid-column:1/-1}
+#status{background:var(--soft);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin-top:14px;white-space:pre-line;font-weight:500;font-size:.9rem}
+#status.busy::before{content:'';display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid var(--strong);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+#acts{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#clear{margin-left:auto;color:var(--mute)}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere;animation:in .25s both}
+.box .chip{padding:3px 10px;font-size:.8rem}
+#health h3{margin:0 0 4px;font-size:.95rem}
+#health ul{margin:6px 0 0;padding-left:18px}
+#health .chip{margin-left:6px}
+.box a{color:var(--acc);font-size:.8rem;font-weight:500;align-self:center}
+.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
+.entry{margin:0 0 8px;color:var(--ink)}
+.entry .csl-left-margin{display:inline;margin-right:8px}
+.entry .csl-right-inline,.entry .csl-block,.entry .csl-indent{display:inline}
+.empty{display:none;text-align:center;color:var(--mute);padding:36px 12px 16px;font-size:.9rem}
+#list:empty+.empty{display:block}
+footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;transition:transform .2s;visibility:hidden;z-index:3}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:1.35rem}.card{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{padding:14px;font-size:14px}
+.card{padding:14px;margin-bottom:12px}
+</style></head><body>
+<div class="card">
+<h2>সাইটেশন বসান</h2>
+<p class="hint">Word-এ যেখানে সাইটেশন চান সেখানে কার্সর রাখুন।</p>
+<textarea id="q" rows="2" aria-label="রেফারেন্স" placeholder="DOI, PMID, ISBN, লিংক অথবা পেপারের নাম"></textarea>
+<input type="text" id="page" placeholder="পৃষ্ঠা নম্বর (ঐচ্ছিক)" aria-label="পৃষ্ঠা নম্বর" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><button type="button" class="b" id="find">খুঁজুন</button></div>
+<div id="hits"></div>
+</div>
+<div class="card">
+<h2>স্টাইল ও লিস্ট</h2>
+<select id="style" aria-label="সাইটেশন স্টাইল"></select>
+<div class="row" style="margin-top:8px"><button type="button" class="chip" id="update">সাইটেশন ও লিস্ট আপডেট করুন</button></div>
+</div>
+<div id="status" role="status" hidden></div>
+<div class="card" style="margin-top:12px"><h2>এই ডকুমেন্টের রেফারেন্স</h2><div id="mine"></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const CDN='https://cdn.jsdelivr.net/gh/citation-style-language/';
+const POPULAR=[['apa','APA 7'],['nlm-citation-sequence','Vancouver'],['harvard-cite-them-right','Harvard'],['ieee','IEEE'],['nature','Nature'],['american-medical-association','AMA'],['modern-language-association','MLA'],['chicago-author-date','Chicago']];
+let toastTimer,queue=Promise.resolve(),styleIndex=null;
+/* ---------- small helpers ---------- */
+function make(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function button(text,cls,fn){const b=make('button',text,cls);b.type='button';b.onclick=fn;return b}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
+function status(t,busy){$('status').hidden=!t;$('status').textContent=t;$('status').classList.toggle('busy',!!busy)}
+/* one job at a time, so two clicks never mix their results */
+const job=fn=>queue=queue.then(fn).catch(e=>{console.error(e);status('কাজটা হয়নি: '+(e instanceof TypeError&&/fetch/i.test(e.message)?'ইন্টারনেট সংযোগ দেখুন।':e.message))});
+async function get(url,opt){
+  const r=await fetch(url,{signal:AbortSignal.timeout(30000),...opt});
+  if(!r.ok)throw new Error(r.status==404?'পাওয়া যায়নি':'সার্ভার ত্রুটি '+r.status);
+  return r;
+}
+const clean=s=>new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+const fixCaps=n=>n.length>2&&n==n.toUpperCase()&&n!=n.toLowerCase()?n.toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):n;
+const dateParts=s=>{const m=String(s||'').match(/(\d{4})(?:-(\d\d?))?(?:-(\d\d?))?/);return m?{'date-parts':[m.slice(1).filter(Boolean).map(Number)]}:undefined};
+
+/* ---------- reading what the person typed ---------- */
+function trimDoi(d){
+  d=d.replace(/[.,;:]+$/,'');
+  while(d.endsWith(')')&&d.split(')').length>d.split('(').length)d=d.slice(0,-1);
+  return d.toLowerCase();
+}
+function identify(raw){
+  const s=raw.trim().replace(/^@/,'').trim();
+  let m;
+  if(/^r\d+$/i.test(s))return {type:'lib',id:s.toLowerCase()};
+  if(m=s.match(/10\.\d{4,9}\/[^\s\[\]<>"]+/))return {type:'doi',id:trimDoi(m[0])};
+  if(m=s.match(/^(?:arxiv\s*:\s*|https?:\/\/arxiv\.org\/(?:abs|pdf)\/)(\d{4}\.\d{4,5}|[a-z-]+\/\d{7})/i))return {type:'doi',id:'10.48550/arxiv.'+m[1].toLowerCase()};
+  if(m=s.match(/^pmid\s*:?\s*(\d+)$/i))return {type:'pmid',id:m[1]};
+  if(m=s.match(/^(PMC\d+)$/i))return {type:'pmid',id:m[1].toUpperCase()};
+  const isbn=s.replace(/^isbn\s*:?\s*/i,'').replace(/[\s-]/g,'');
+  if(/^(97[89]\d{10}|\d{9}[\dXx])$/.test(isbn))return {type:'isbn',id:isbn};
+  if(/^(https?:\/\/|www\.)\S+$/i.test(s))return {type:'url',id:s.replace(/^www\./i,'https://www.')};
+  if(/^\d{6,8}$/.test(s))return {type:'pmid',id:s};
+  return {type:'text',id:s};
+}
+
+/* ---------- lookups, all turned into CSL JSON ---------- */
+const CRTYPE={'journal-article':'article-journal',book:'book','edited-book':'book',monograph:'book','reference-book':'book','book-chapter':'chapter','proceedings-article':'paper-conference',report:'report',dissertation:'thesis','posted-content':'article',dataset:'dataset'};
+const names=list=>(list||[]).map(a=>a.family?{family:fixCaps(a.family),given:a.given||''}:{literal:a.name||a.literal||''});
+function fromCrossref(m){
+  const title=clean(m.title?.[0]),sub=clean(m.subtitle?.[0]);
+  return {type:CRTYPE[m.type]||'article-journal',title:sub&&!title.includes(sub)?title+': '+sub:title,
+    author:names(m.author),editor:names(m.editor),issued:m.issued,'container-title':clean(m['container-title']?.[0])||undefined,
+    'container-title-short':m['short-container-title']?.[0],volume:m.volume,issue:m.issue,page:m.page||m['article-number'],
+    DOI:m.DOI,publisher:m.publisher,ISBN:m.ISBN?.[0],
+    retracted:(m['updated-by']||[]).some(u=>/retract/i.test(u.type))||/^retracted/i.test(title)};
+}
+async function byDoi(doi){
+  try{return fromCrossref((await (await get('https://api.crossref.org/works/'+encodeURIComponent(doi))).json()).message)}
+  catch{
+    const c=await (await get('https://doi.org/'+encodeURI(doi),{headers:{Accept:'application/vnd.citationstyles.csl+json'}})).json();
+    delete c.id;delete c.abstract;
+    return {...c,title:clean([].concat(c.title)[0]),DOI:c.DOI||doi};
+  }
+}
+const CITOID={journalArticle:'article-journal',book:'book',bookSection:'chapter',webpage:'webpage',blogPost:'post-weblog',newspaperArticle:'article-newspaper',magazineArticle:'article-magazine',thesis:'thesis',report:'report',conferencePaper:'paper-conference',preprint:'article'};
+async function byCitoid(q){
+  const d=(await (await get('https://en.wikipedia.org/api/rest_v1/data/citation/mediawiki-basefields/'+encodeURIComponent(q))).json())[0];
+  const person=([given,family])=>given?{given,family}:{literal:family};
+  const type=CITOID[d.itemType]||'webpage';
+  return {type,title:clean(d.title),author:(d.author||d.contributor||[]).map(person),editor:(d.editor||[]).map(person),
+    issued:dateParts(d.date),accessed:type=='webpage'?dateParts(d.accessDate):undefined,
+    'container-title':/^[\w-]+(\.[\w-]+)+$/.test(d.publicationTitle||'')?d.websiteTitle:d.publicationTitle||d.websiteTitle,volume:d.volume,issue:d.issue,page:d.pages?.replace('–','-'),
+    publisher:d.publisher,'publisher-place':d.place,edition:d.edition,DOI:d.DOI,ISBN:d.ISBN?.[0],
+    URL:type=='article-journal'||type=='book'?undefined:d.url};
+}
+const lookup=k=>k.type=='doi'?byDoi(k.id):byCitoid(k.id);
+async function search(line){
+  const d=await (await get('https://api.crossref.org/works?rows=5&query.bibliographic='+encodeURIComponent(line))).json();
+  const hits=d.message.items.map(fromCrossref).filter(x=>x.title);
+  const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+  const q=norm(line);
+  const sure=hits.find(x=>{const t=norm(x.title),y=String(x.issued?.['date-parts']?.[0]?.[0]);return t.length>20&&q.includes(t)&&line.includes(y)});
+  return {sure,hits};
+}
+
+/* ---------- styles and the citation engine ---------- */
+const textCache={};
+async function getText(url){return textCache[url]??=await (await get(url)).text()}
+async function styleXml(id){
+  let xml;
+  try{xml=await getText(CDN+'styles@master/'+id+'.csl')}
+  catch{xml=await getText(CDN+'styles@master/dependent/'+id+'.csl')}
+  const parent=xml.match(/<link[^>]*rel="independent-parent"[^>]*>/)?.[0].match(/styles\/([^"]+)"/)?.[1]
+    ||xml.match(/<link[^>]*href="[^"]*styles\/([^"]+)"[^>]*rel="independent-parent"/)?.[1];
+  return parent?styleXml(parent):xml;
+}
+async function engineFor(items){
+  if(!window.CSL)throw new Error('সাইটেশন ইঞ্জিন লোড হয়নি, ইন্টারনেট দেখে পেজটা আবার খুলুন।');
+  const xml=await styleXml(styleId);
+  if(/<style[^>]*\sclass="note"/.test(xml))throw new Error('এটা ফুটনোট-ভিত্তিক স্টাইল, এই টুলে চলে না। অন্য স্টাইল নিন।');
+  const lang=xml.match(/default-locale="([^"]+)"/)?.[1]||'en-US';
+  const locale=await getText(CDN+'locales@master/locales-'+lang+'.xml');
+  const byId=Object.fromEntries(items.map(x=>[x.id,{...x.csl,id:x.id}]));
+  return new CSL.Engine({retrieveLocale:()=>locale,retrieveItem:id=>byId[id]},xml,lang);
+}
+/* clusters: [[{id,locator,label}]] in the order they appear */
+async function render(items,clusters){
+  const engine=await engineFor(items);
+  let cites=[];
+  if(clusters.length){
+    const res=engine.rebuildProcessorState(clusters.map((c,i)=>({citationID:'c'+i,citationItems:c.map(x=>({...x})),properties:{noteIndex:0}})),'html');
+    const map=Object.fromEntries(res.map(r=>[r[0],r[2]]));
+    cites=clusters.map((c,i)=>map['c'+i]);
+  }else engine.updateItems(items.map(x=>x.id));
+  const bib=engine.makeBibliography();
+  if(!bib)throw new Error('এই স্টাইলে রেফারেন্স লিস্ট হয় না।');
+  return {cites,params:bib[0],ids:bib[0].entry_ids.map(x=>x[0]),entries:bib[1]};
+}
+
+/* citeproc's HTML -> [{t,i,b,sup,sub,sc,u}] */
+function segments(html){
+  const root=new DOMParser().parseFromString(html,'text/html').body,segs=[];
+  const walk=(node,f)=>{
+    for(const c of node.childNodes){
+      if(c.nodeType==3){const t=c.textContent.replace(/\s*\n\s*/g,'');if(t)segs.push({t,...f});continue}
+      const g={...f},tag=c.nodeName,css=c.getAttribute('style')||'';
+      if(tag=='I'||tag=='EM')g.i=!f.i;
+      if(tag=='B'||tag=='STRONG')g.b=true;
+      if(tag=='SUP'||/vertical-align:\s*sup/.test(css))g.sup=true;
+      if(tag=='SUB'||/vertical-align:\s*sub/.test(css))g.sub=true;
+      if(/small-caps/.test(css))g.sc=true;
+      if(/font-style:\s*normal/.test(css))g.i=false;
+      if(/underline/.test(css))g.u=true;
+      walk(c,g);
+      if(c.classList.contains('csl-left-margin'))segs.push({t:'\t'});
+    }
+  };
+  walk(root,{});
+  if(segs.length){segs[0].t=segs[0].t.replace(/^ +/,'');segs.at(-1).t=segs.at(-1).t.replace(/ +$/,'')}
+  return segs;
+}
+
+const RPR=['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
+const el=(xml,n,attrs={})=>{const e=xml.createElementNS(W,'w:'+n);for(const k in attrs)e.setAttributeNS(W,'w:'+k,attrs[k]);return e};
+/* Word rejects run properties that are out of schema order */
+function setProp(xml,rPr,name,attrs){
+  [...rPr.children].find(c=>c.localName==name&&c.namespaceURI==W)?.remove();
+  const next=[...rPr.children].find(c=>c.namespaceURI!=W||RPR.indexOf(c.localName)>RPR.indexOf(name)||c.localName=='rPrChange');
+  rPr.insertBefore(el(xml,name,attrs),next||null);
+}
+function textEl(xml,text){const t=el(xml,'t');t.textContent=text;t.setAttribute('xml:space','preserve');return t}
+function runsFor(xml,segs,baseRPr){
+  return segs.map(s=>{
+    const r=el(xml,'r'),rPr=baseRPr?baseRPr.cloneNode(true):el(xml,'rPr');
+    if(s.i)setProp(xml,rPr,'i');
+    if(s.b)setProp(xml,rPr,'b');
+    if(s.sc)setProp(xml,rPr,'smallCaps');
+    if(s.u)setProp(xml,rPr,'u',{val:'single'});
+    if(s.sup||s.sub)setProp(xml,rPr,'vertAlign',{val:s.sup?'superscript':'subscript'});
+    if(rPr.children.length)r.append(rPr);
+    s.t.split('\t').forEach((part,i)=>{if(i)r.append(el(xml,'tab'));if(part)r.append(textEl(xml,part))});
+    return r;
+  });
+}
+
+/* ---------- the document carries its own references and style ---------- */
+let state={items:[],style:'apa'},styleId='apa';
+const persist=()=>new Promise(done=>{Office.context.document.settings.set('sutro',state);Office.context.document.settings.saveAsync(done)});
+const year=c=>c.issued?.['date-parts']?.[0]?.[0]||'';
+const label=c=>`${c.title} — ${c.author?.[0]?.family||c.author?.[0]?.literal||''} ${year(c)}`;
+function remember(csl){
+  const key=c=>(c.DOI||c.title+'|'+year(c)).toLowerCase();
+  let it=state.items.find(x=>key(x.csl)==key(csl));
+  if(!it){it={id:'r'+(Math.max(0,...state.items.map(x=>+x.id.slice(1)))+1),csl:JSON.parse(JSON.stringify(csl))};state.items.push(it)}
+  return it;
+}
+/* tag of a citation control: sutro:r1|12;r2 */
+const readTag=t=>t.slice(6).split(';').map(x=>{const [id,locator]=x.split('|');return {id,...(locator&&{locator,label:'page'})}});
+const writeTag=c=>'sutro:'+c.map(x=>x.id+(x.locator?'|'+x.locator:'')).join(';');
+
+function packageFor(result){
+  const xml=document.implementation.createDocument(W,'w:document');
+  const body=el(xml,'body');xml.documentElement.append(body);
+  const aligned=!!result.params['second-field-align'];
+  for(const entry of result.entries){
+    const p=el(xml,'p'),pPr=el(xml,'pPr');
+    if(aligned){const tabs=el(xml,'tabs');tabs.append(el(xml,'tab',{val:'left',pos:'567'}));pPr.append(tabs)}
+    pPr.append(el(xml,'spacing',{after:'120'}));
+    if(aligned)pPr.append(el(xml,'ind',{left:'567',hanging:'567'}));
+    else if(result.params.hangingindent)pPr.append(el(xml,'ind',{left:'720',hanging:'720'}));
+    p.append(pPr,...runsFor(xml,segments(entry)));body.append(p);
+  }
+  const R='http://schemas.openxmlformats.org/',P='http://schemas.microsoft.com/office/2006/xmlPackage';
+  const part=(name,type,data)=>`<pkg:part pkg:name="${name}" pkg:contentType="${type}"><pkg:xmlData>${data}</pkg:xmlData></pkg:part>`;
+  return `<pkg:package xmlns:pkg="${P}">`
+    +part('/_rels/.rels','application/vnd.openxmlformats-package.relationships+xml',`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`)
+    +part('/word/document.xml','application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',new XMLSerializer().serializeToString(xml))
+    +'</pkg:package>';
+}
+
+/* rewrite every citation and the list from what is in the document now */
+async function refresh(context){
+  const all=context.document.body.contentControls;
+  all.load('items/tag');await context.sync();
+  const known=new Set(state.items.map(x=>x.id));
+  const cites=all.items.filter(c=>c.tag.startsWith('sutro:')&&readTag(c.tag).every(x=>known.has(x.id)));
+  const clusters=cites.map(c=>readTag(c.tag));
+  let bib=all.items.find(c=>c.tag=='sutro-bib');
+  if(!clusters.length){if(bib)bib.insertText(' ','Replace');await context.sync();return 0}
+  const used=new Set(clusters.flat().map(x=>x.id));
+  const result=await render(state.items.filter(x=>used.has(x.id)),clusters);
+  cites.forEach((c,i)=>{
+    const segs=segments(result.cites[i]);
+    c.insertText(segs.map(x=>x.t).join(''),'Replace').font.superscript=segs.length>0&&segs.every(x=>x.sup);
+  });
+  if(!bib){
+    const body=context.document.body;
+    const heading=body.insertParagraph('References','End');heading.styleBuiltIn=Word.Style.heading1;
+    const p=body.insertParagraph(' ','End');p.styleBuiltIn=Word.Style.normal;
+    bib=p.insertContentControl();bib.tag='sutro-bib';bib.title='সূত্র: রেফারেন্স লিস্ট';
+  }
+  bib.insertOoxml(packageFor(result),'Replace');
+  await context.sync();
+  return used.size;
+}
+
+async function insert(csl){
+  const page=$('page').value.trim().replace(/[;|]/g,'');
+  await engineFor([]);
+  await Word.run(async context=>{
+    const sel=context.document.getSelection(),parent=sel.parentContentControlOrNullObject;
+    parent.load('tag');await context.sync();
+    if(!parent.isNullObject&&parent.tag=='sutro-bib')throw new Error('কার্সর রেফারেন্স লিস্টের ভেতরে আছে, লেখার মধ্যে রাখুন।');
+    const item=remember(csl),entry={id:item.id,...(page&&{locator:page,label:'page'})};
+    if(!parent.isNullObject&&parent.tag.startsWith('sutro:')){
+      const have=readTag(parent.tag);
+      if(!have.some(x=>x.id==item.id))parent.tag=writeTag([...have,entry]);
+      parent.getRange('After').select();
+    }else{
+      const cc=sel.insertText('[…]','After').insertContentControl();
+      cc.tag=writeTag([entry]);cc.title='সূত্র';
+      cc.getRange('After').select();
+    }
+    await persist();await context.sync();
+    await refresh(context);
+  });
+  $('page').value='';drawMine();status('সাইটেশন বসানো হয়েছে।');
+}
+
+function card(csl,text){
+  const box=make('div',text,'box'),row=make('div','','row');
+  row.style.marginTop='6px';
+  row.append(button('বসান','b',()=>job(async()=>{status('বসাচ্ছি…',true);await insert(csl)})));
+  box.append(row);return box;
+}
+function drawMine(){
+  $('mine').textContent='';
+  if(!state.items.length)$('mine').append(make('div','এখনো কিছু যোগ হয়নি।','mute'));
+  for(const it of state.items)$('mine').append(card(it.csl,label(it.csl)));
+}
+$('find').onclick=()=>job(async()=>{
+  const line=$('q').value.trim();
+  if(!line){toast('আগে কিছু লিখুন');return}
+  status('খুঁজছি…',true);$('hits').textContent='';
+  const k=identify(line);
+  const hits=k.type=='text'?(await search(k.id)).hits.slice(0,4):k.type=='lib'?[]:[await lookup(k)];
+  for(const h of hits)$('hits').append(card(h,label(h)));
+  status(hits.length?'':'কিছু পাওয়া যায়নি।');
+});
+$('update').onclick=()=>job(async()=>{
+  status('আপডেট করছি…',true);
+  const n=await Word.run(refresh);
+  status(n?`${n}টি রেফারেন্স আপডেট হয়েছে।`:'ডকুমেন্টে এখনো কোনো সাইটেশন নেই।');
+});
+$('style').onchange=()=>job(async()=>{
+  const before=styleId;
+  styleId=$('style').value;status('স্টাইল বদলাচ্ছি…',true);
+  try{await Word.run(refresh)}catch(e){styleId=$('style').value=before;throw e}
+  state.style=styleId;await persist();status('স্টাইল বদলানো হয়েছে।');
+});
+Office.onReady(info=>{
+  if(info.host!=Office.HostType.Word){status('এই পেজটি Word-এর ভেতরে অ্যাড-ইন হিসেবে খুলতে হবে।');return}
+  state=Office.context.document.settings.get('sutro')||state;styleId=state.style;
+  for(const [id,name] of POPULAR)$('style').add(new Option(name,id));
+  $('style').value=styleId;drawMine();
+});
+</script>
+</body></html>
