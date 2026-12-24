@@ -58,6 +58,7 @@ details .box div{padding:3px 0}
 #clear{margin-left:auto;color:var(--mute)}
 .box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere;animation:in .25s both}
 .box .chip{padding:3px 10px;font-size:.8rem}
+#picked ul{margin:4px 0 0;padding-left:18px}
 #health h3{margin:0 0 4px;font-size:.95rem}
 #health ul{margin:6px 0 0;padding-left:18px}
 #health .chip{margin-left:6px}
@@ -191,7 +192,7 @@ async function get(url,opt){
   return r;
 }
 const clean=s=>new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.replace(/\s+/g,' ').trim();
-const fixCaps=n=>n.length>2&&n==n.toUpperCase()&&n!=n.toLowerCase()?n.toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):n;
+const fixCaps=n=>/^\p{Ll}{3,}$/u.test(n)?n[0].toUpperCase()+n.slice(1):n.length>2&&n==n.toUpperCase()&&n!=n.toLowerCase()?n.toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):n;
 const dateParts=s=>{const m=String(s||'').match(/(\d{4})(?:-(\d\d?))?(?:-(\d\d?))?/);return m?{'date-parts':[m.slice(1).filter(Boolean).map(Number)]}:undefined};
 
 /* ---------- reading what the person typed ---------- */
@@ -744,9 +745,36 @@ function takeFile(f){
     try{doc=await openDocx(f)}catch{status('ফাইল পড়া যায়নি। সঠিক .docx ফাইল দিন (পাসওয়ার্ড থাকলে সরিয়ে নিন)।');return}
     const n=scan(doc).tags.length;
     $('picked').textContent=`${doc.name} — ${n}টি ট্যাগ পাওয়া গেছে`;
+    const bad=preflight(doc);
+    if(bad.length){
+      const ul=make('ul');
+      for(const t of bad.slice(0,8))ul.append(make('li',t));
+      $('picked').append(make('div',`বসানোর আগে ${bad.length}টি জায়গা দেখে নিন (Word-এ ঠিক করে ফাইলটা আবার দিন):`,'mute'),ul);
+    }
+    $('picked').classList.toggle('warn',bad.length>0);
     $('picked').hidden=$('run').hidden=false;
     status('');
   });
+}
+/* likely mistakes in the document, shown before anything is changed */
+function preflight(d){
+  const found=[];
+  const near=(t,i)=>'…'+t.slice(Math.max(0,i-30),i+40).trim()+'…';
+  for(const xml of Object.values(scan(d).xml))for(const p of xml.getElementsByTagNameNS(W,'p')){
+    const text=paraInfo(p).text;
+    if(BIBTAG.test(text))continue;
+    for(const m of text.matchAll(TAG))for(const {key} of parseTag(m[1])){
+      const k=identify(key);
+      if(k.type=='lib'&&!lib.some(x=>x.id==k.id))found.push(`${m[0]} — লাইব্রেরিতে ${k.id} নেই`);
+      else if(k.type=='text')found.push(`${m[0]} — DOI বা নম্বর বোঝা যাচ্ছে না, নাম ধরে খোঁজা হবে`);
+    }
+    /* blank out the good tags, then look for what is left over */
+    const rest=text.replace(TAG,m=>' '.repeat(m.length));
+    for(const m of rest.matchAll(/[\[({]\s*@|@\s*10\.\d{4}/g)){found.push(`ট্যাগটা অসম্পূর্ণ বা ব্র্যাকেট ভুল: ${near(text,m.index)}`);break}
+    const bare=rest.match(/(?<!@\s{0,3})10\.\d{4,9}\/\S+/);
+    if(bare&&!/[\[({]\s*@/.test(rest))found.push(`ট্যাগ ছাড়া DOI, এটা সাইটেশন হবে না: ${near(text,bare.index)}`);
+  }
+  return found;
 }
 /* choosing a file only loads it; the run button does the work */
 function clearFile(){
