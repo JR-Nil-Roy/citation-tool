@@ -160,9 +160,9 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 <div><code>[@10.1038/nature14539]</code> DOI</div>
 <div><code>[@PMID:26017442]</code> বা <code>[@ISBN:9780262035613]</code></div>
 <div><code>[@https://www.who.int/...]</code> ওয়েবসাইট</div>
-<div><code>[@r1]</code> রেফারেন্স লাইব্রেরির কোনো এন্ট্রি</div>
-<div><code>[@r1; @r2]</code> একাধিক একসাথে</div>
-<div><code>[@r1, p. 12]</code> পৃষ্ঠা নম্বরসহ</div>
+<div><code>[@Taylor2001]</code> লাইব্রেরির রেফারেন্স: প্রথম লেখকের নাম + সাল (লিস্টে "কপি" চাপলেই পাবেন)</div>
+<div><code>[@Taylor2001; @Jones2008]</code> একাধিক একসাথে</div>
+<div><code>[@Taylor2001, p. 12]</code> পৃষ্ঠা নম্বরসহ</div>
 <div><code>[@bibliography]</code> রেফারেন্স লিস্টের জায়গা</div>
 </div>
 </details>
@@ -229,7 +229,9 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const DEFAULT='সাধারণ';
 let projects=load('projects',[DEFAULT]),project=load('project',DEFAULT);
-const libKey=()=>project==DEFAULT?'lib3':'lib3:'+project;
+const keyFor=name=>name==DEFAULT?'lib3':'lib3:'+name,libKey=()=>keyFor(project);
+/* every other project's references, so a paper can use what was saved elsewhere */
+const otherLibs=()=>projects.filter(p=>p!=project).flatMap(p=>load(keyFor(p),[]));
 let lib=load(libKey(),[]),styleId=load('style3','apa'),styleName=load('styleName3','APA 7');
 let doc=null,ran=false,editing=null,queue=Promise.resolve(),styleIndex=null,toastTimer,problems=[];
 
@@ -323,12 +325,35 @@ function addItem(csl,alias){
   save();return it;
 }
 /* find the library item for a typed key, fetching it if needed */
+/* short tag: first author's surname + year, a/b/c when two share it, e.g. Taylor2001, Smith2020b */
+const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function baseKey(c){
+  const a=c.author?.[0]||c.editor?.[0]||{};
+  const who=fold(a.family||a.literal||c.title||'ref').match(/[\p{L}\p{N}]+/gu)||['ref'];
+  const name=(a.family||a.literal?who:who.slice(0,1)).join('');
+  return name.charAt(0).toUpperCase()+name.slice(1)+(c.issued?.['date-parts']?.[0]?.[0]||'');
+}
+function keysOf(list){
+  const groups={},out=new Map();
+  for(const it of list)(groups[baseKey(it.csl).toLowerCase()]??=[]).push(it);
+  for(const g of Object.values(groups))g.forEach((it,i)=>out.set(it,baseKey(it.csl)+(g.length>1?'abcdefghijklmnopqrstuvwxyz'[i]||i:'')));
+  return out;
+}
+function byKey(key,list){
+  const want=fold(key).replace(/\s+/g,'').toLowerCase();
+  for(const [it,k] of keysOf(list))if(k.toLowerCase()==want)return it;
+  return null;
+}
 async function resolve(raw){
   const k=identify(raw);
   if(k.type=='lib')return lib.find(x=>x.id==k.id)||null;
   const alias=k.type+':'+k.id;
-  const have=lib.find(x=>x.alias.includes(alias)||(k.type=='doi'&&x.csl.DOI?.toLowerCase()==k.id));
+  const match=x=>x.alias?.includes(alias)||(k.type=='doi'&&x.csl.DOI?.toLowerCase()==k.id);
+  const have=lib.find(match);
   if(have)return have;
+  if(k.type=='text'){const hit=byKey(k.id,lib);if(hit)return hit}
+  const elsewhere=otherLibs().find(match)||(k.type=='text'&&byKey(k.id,otherLibs()));
+  if(elsewhere)return addItem(elsewhere.csl,alias);
   if(k.type=='text'){const {sure}=await search(k.id);return sure?addItem(sure,alias):null}
   return addItem(await lookup(k),alias);
 }
@@ -632,10 +657,12 @@ async function draw(){
   if(!lib.length){$('list').textContent='';return}
   const r=await render(lib,[]);
   $('list').textContent='';
+  const keys=keysOf(lib);
   r.ids.forEach((id,i)=>{
     const it=lib.find(x=>x.id==id),box=make('div','','box'),p=make('div','','entry'),row=make('div','','row');
     p.innerHTML=safe(r.entries[i]);
-    row.append(button(`[@${id}] কপি`,'chip',()=>copy(`[@${id}]`)),
+    const tag=`[@${keys.get(it)}]`;
+    row.append(button(tag+' কপি','chip',()=>copy(tag)),
       button('সম্পাদনা','chip',()=>edit(it)),
       button('মুছুন','chip',()=>{lib=lib.filter(x=>x!==it);save();job(draw)}));
     const link=it.csl.DOI?'https://doi.org/'+it.csl.DOI:it.csl.URL;
@@ -953,6 +980,13 @@ function takeFile(f){
   job(async()=>{
     clearFile();
     try{doc=await openDocx(f)}catch{status('ফাইল পড়া যায়নি। সঠিক .docx ফাইল দিন (পাসওয়ার্ড থাকলে সরিয়ে নিন)।');return}
+    /* each paper gets its own project, named after the file */
+    const paper=f.name.replace(/\.docx$/i,'').replace(/-cited$/i,'').trim().slice(0,60)||DEFAULT;
+    if(paper!=project){
+      if(!projects.includes(paper)){projects.push(paper);store('projects',projects)}
+      project=paper;store('project',paper);lib=load(libKey(),[]);editing=null;$('find').value='';
+      drawProjects();await draw();
+    }
     const n=scan(doc).tags.length;
     $('picked').textContent=`${doc.name} — ${n}টি ট্যাগ পাওয়া গেছে`;
     const bad=preflight(doc);
@@ -976,7 +1010,7 @@ function preflight(d){
     for(const m of text.matchAll(TAG))for(const {key} of parseTag(m[1])){
       const k=identify(key);
       if(k.type=='lib'&&!lib.some(x=>x.id==k.id))found.push(`${m[0]} — লাইব্রেরিতে ${k.id} নেই`);
-      else if(k.type=='text')found.push(`${m[0]} — DOI বা নম্বর বোঝা যাচ্ছে না, নাম ধরে খোঁজা হবে`);
+      else if(k.type=='text'&&!byKey(k.id,lib)&&!byKey(k.id,otherLibs()))found.push(/^\S+\d{4}[a-z]?$/.test(k.id)?`${m[0]} — লাইব্রেরিতে এই নামে রেফারেন্স নেই`:`${m[0]} — DOI বা নম্বর বোঝা যাচ্ছে না, নাম ধরে খোঁজা হবে`);
     }
     /* blank out the good tags, then look for what is left over */
     const rest=text.replace(TAG,m=>' '.repeat(m.length));
