@@ -351,7 +351,7 @@ async function engineFor(items){
   const lang=xml.match(/default-locale="([^"]+)"/)?.[1]||'en-US';
   const locale=await getText(CDN+'locales@master/locales-'+lang+'.xml');
   const byId=Object.fromEntries(items.map(x=>[x.id,{...x.csl,id:x.id}]));
-  return new CSL.Engine({retrieveLocale:()=>locale,retrieveItem:id=>byId[id]},xml,lang);
+  const e=new CSL.Engine({retrieveLocale:()=>locale,retrieveItem:id=>byId[id]},xml,lang);e.sutroXml=xml;return e;
 }
 /* clusters: [[{id,locator,label}]] in the order they appear */
 async function render(items,clusters){
@@ -364,7 +364,8 @@ async function render(items,clusters){
   }else engine.updateItems(items.map(x=>x.id));
   const bib=engine.makeBibliography();
   if(!bib)throw new Error('এই স্টাইলে রেফারেন্স লিস্ট হয় না।');
-  return {cites,params:bib[0],ids:bib[0].entry_ids.map(x=>x[0]),entries:bib[1]};
+  const fam=Object.fromEntries(items.map(x=>{const a=x.csl.author?.[0]||x.csl.editor?.[0]||{};return [x.id,(a.family||a.literal||x.csl.title||'').toLowerCase()]}));
+  return {cites,params:bib[0],ids:bib[0].entry_ids.map(x=>x[0]),entries:bib[1],fam,numeric:/citation-format="numeric"/.test(engine.sutroXml)};
 }
 
 /* citeproc's HTML -> [{t,i,b,sup,sub,sc,u}] */
@@ -423,7 +424,7 @@ function paraInfo(p){
   }
   return {p,ts,text,notes};
 }
-function replaceRange(xml,ts,start,end,segs,anchor){
+function replaceRange(xml,ts,start,end,segs){
   let pos=0,first=null,head='',tail='';
   for(const t of ts){
     const s=t.textContent,from=pos,to=pos+s.length;pos=to;
@@ -439,12 +440,18 @@ function replaceRange(xml,ts,start,end,segs,anchor){
   if(tail)rest.append(textEl(xml,tail));
   while(first.nextSibling)rest.append(first.nextSibling);
   let added=runsFor(xml,segs,rPr);
-  /* the citation becomes one block (content control) that links to its reference */
-  if(anchor&&!['hyperlink','fldSimple','smartTag'].includes(run.parentNode.localName)){
-    const link=el(xml,'hyperlink',{anchor,history:'1'});link.append(...added);
+  /* the citation becomes one block (content control); each reference in it links to its entry */
+  if(segs.some(x=>x.a)&&!['hyperlink','fldSimple','smartTag'].includes(run.parentNode.localName)){
     const sdt=el(xml,'sdt'),pr=el(xml,'sdtPr'),c=el(xml,'sdtContent');
     pr.append(el(xml,'alias',{val:'Sutro citation'}),el(xml,'tag',{val:'sutro-cite'}),el(xml,'id',{val:String(9e8+(++sdtSeq))}));
-    c.append(link);sdt.append(pr,c);added=[sdt];
+    let link=null;
+    added.forEach((r,i)=>{
+      const a=segs[i].a;
+      if(!a){link=null;c.append(r);return}
+      if(!link||link.getAttributeNS(W,'anchor')!=a){link=el(xml,'hyperlink',{anchor:a,history:'1'});c.append(link)}
+      link.append(r);
+    });
+    sdt.append(pr,c);added=[sdt];
   }
   if([...rest.childNodes].some(n=>n.localName!='rPr'))added.push(rest);
   let after=run;
@@ -487,6 +494,54 @@ function scan(d){
 }
 let sdtSeq=0;
 const markOf=i=>'_Sutro'+(i+1);
+/* numbers: [2], [3], [4] -> [2–4]; [1], [28] -> [1,28]; every number links to its entry */
+function numberList(nums){
+  const out=[];
+  for(let i=0;i<nums.length;){
+    let j=i;while(j+1<nums.length&&nums[j+1]==nums[j]+1)j++;
+    if(j-i>=2){out.push(nums[i],'–',nums[j]);i=j+1}
+    else{out.push(nums[i]);i++}
+    if(i<nums.length)out.push(',');
+  }
+  return out;
+}
+function citeSegs(result,t){
+  const html=result.cites[t.cluster],segs=segments(html);
+  const idx=t.ids.map(id=>result.ids.indexOf(id)).filter(i=>i>=0);
+  if(!idx.length)return segs;
+  const text=segs.map(x=>x.t).join('');
+  if(result.numeric&&!t.items.some(x=>x.locator)){
+    const shown=new Set();
+    for(const m of text.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?/g)){const a=+m[1],b=+(m[2]||m[1]);for(let n=a;n<=b&&n-a<500;n++)shown.add(n)}
+    const nums=[...new Set(idx.map(i=>i+1))].sort((a,b)=>a-b);
+    if(shown.size==nums.length&&nums.every(n=>shown.has(n))){
+      const f=text.search(/\d/),l=text.length-[...text].reverse().join('').search(/\d/);
+      let pos=0,base={};
+      for(const x of segs){if(pos+x.t.length>f){base={...x};break}pos+=x.t.length}
+      delete base.t;
+      const out=[{...base,t:text.slice(0,f)}];
+      for(const p of numberList(nums))out.push(typeof p=='number'?{...base,t:String(p),a:markOf(p-1)}:{...base,t:p});
+      out.push({...base,t:text.slice(l)});
+      return out.filter(x=>x.t);
+    }
+  }
+  const first=markOf(Math.min(...idx));
+  if(t.ids.length<2)return segs.map(x=>({...x,a:first}));
+  /* author-date: split at "; " and give each part the reference whose author it names */
+  const parts=[];let cur=[];
+  for(const x of segs){
+    const bits=x.t.split(/(;\s*)/);
+    bits.forEach((b,k)=>{if(!b)return;if(k%2){parts.push(cur);cur=[];parts.push([{...x,t:b,sep:1}])}else cur.push({...x,t:b})});
+  }
+  parts.push(cur);
+  return parts.flatMap(pt=>{
+    if(pt[0]?.sep)return pt.map(({sep,...x})=>x);
+    const low=pt.map(x=>x.t).join('').toLowerCase();
+    const id=t.ids.find(id=>result.fam[id]&&low.includes(result.fam[id].split(/\s+/)[0]));
+    const i=id===undefined?-1:result.ids.indexOf(id);
+    return pt.map(x=>({...x,a:i>=0?markOf(i):first}));
+  });
+}
 function bibliography(xml,result,d,bibPara){
   const paras=[];
   const heading=el(xml,'p');
@@ -514,8 +569,7 @@ async function writeDocx(d,s,result){
   const touched=new Set(['document']);
   for(const t of [...s.tags].reverse()){
     if(t.cluster===undefined)continue;
-    const at=Math.min(...t.ids.map(id=>result.ids.indexOf(id)).filter(i=>i>=0));
-    replaceRange(s.xml[t.part],t.info.ts,t.start,t.end,segments(result.cites[t.cluster]),isFinite(at)?markOf(at):null);
+    replaceRange(s.xml[t.part],t.info.ts,t.start,t.end,citeSegs(result,t));
     touched.add(t.part);
   }
   bibliography(s.xml.document,result,d,s.bibPara);
