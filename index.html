@@ -423,7 +423,7 @@ function paraInfo(p){
   }
   return {p,ts,text,notes};
 }
-function replaceRange(xml,ts,start,end,segs){
+function replaceRange(xml,ts,start,end,segs,anchor){
   let pos=0,first=null,head='',tail='';
   for(const t of ts){
     const s=t.textContent,from=pos,to=pos+s.length;pos=to;
@@ -438,7 +438,14 @@ function replaceRange(xml,ts,start,end,segs){
   if(rPr)rest.append(rPr.cloneNode(true));
   if(tail)rest.append(textEl(xml,tail));
   while(first.nextSibling)rest.append(first.nextSibling);
-  const added=runsFor(xml,segs,rPr);
+  let added=runsFor(xml,segs,rPr);
+  /* the citation becomes one block (content control) that links to its reference */
+  if(anchor&&!['hyperlink','fldSimple','smartTag'].includes(run.parentNode.localName)){
+    const link=el(xml,'hyperlink',{anchor,history:'1'});link.append(...added);
+    const sdt=el(xml,'sdt'),pr=el(xml,'sdtPr'),c=el(xml,'sdtContent');
+    pr.append(el(xml,'alias',{val:'Sutro citation'}),el(xml,'tag',{val:'sutro-cite'}),el(xml,'id',{val:String(9e8+(++sdtSeq))}));
+    c.append(link);sdt.append(pr,c);added=[sdt];
+  }
   if([...rest.childNodes].some(n=>n.localName!='rPr'))added.push(rest);
   let after=run;
   for(const r of added){after.parentNode.insertBefore(r,after.nextSibling);after=r}
@@ -478,6 +485,8 @@ function scan(d){
   }
   return {xml,tags,bibPara};
 }
+let sdtSeq=0;
+const markOf=i=>'_Sutro'+(i+1);
 function bibliography(xml,result,d,bibPara){
   const paras=[];
   const heading=el(xml,'p');
@@ -485,13 +494,14 @@ function bibliography(xml,result,d,bibPara){
   heading.append(...runsFor(xml,[{t:'References',b:!d.heading}]));
   if(!bibPara)paras.push(heading);
   const p0=result.params,aligned=!!p0['second-field-align'];
-  for(const entry of result.entries){
+  for(const [i,entry] of result.entries.entries()){
     const p=el(xml,'p'),pPr=el(xml,'pPr');
     if(aligned){const tabs=el(xml,'tabs');tabs.append(el(xml,'tab',{val:'left',pos:'567'}));pPr.append(tabs)}
     pPr.append(el(xml,'spacing',{after:'120'}));
     if(aligned)pPr.append(el(xml,'ind',{left:'567',hanging:'567'}));
     else if(p0.hangingindent)pPr.append(el(xml,'ind',{left:'720',hanging:'720'}));
-    p.append(pPr,...runsFor(xml,segments(entry)));
+    const bid=String(8e8+i);
+    p.append(pPr,el(xml,'bookmarkStart',{id:bid,name:markOf(i)}),...runsFor(xml,segments(entry)),el(xml,'bookmarkEnd',{id:bid}));
     paras.push(p);
   }
   if(bibPara){bibPara.replaceWith(...paras);return}
@@ -504,7 +514,8 @@ async function writeDocx(d,s,result){
   const touched=new Set(['document']);
   for(const t of [...s.tags].reverse()){
     if(t.cluster===undefined)continue;
-    replaceRange(s.xml[t.part],t.info.ts,t.start,t.end,segments(result.cites[t.cluster]));
+    const at=Math.min(...t.ids.map(id=>result.ids.indexOf(id)).filter(i=>i>=0));
+    replaceRange(s.xml[t.part],t.info.ts,t.start,t.end,segments(result.cites[t.cluster]),isFinite(at)?markOf(at):null);
     touched.add(t.part);
   }
   bibliography(s.xml.document,result,d,s.bibPara);
@@ -542,7 +553,7 @@ async function processDoc(){
       else missing.add(`${c.key}${why?' ('+why+')':''}`);
     }
     /* a tag with any unknown key stays as written, so nothing is silently lost */
-    if(cluster.length==t.items.length){t.cluster=clusters.length;clusters.push(cluster);cluster.forEach(x=>used.add(x.id))}
+    if(cluster.length==t.items.length){t.cluster=clusters.length;t.ids=cluster.map(x=>x.id);clusters.push(cluster);cluster.forEach(x=>used.add(x.id))}
   }
   problems=[...missing].map(m=>({text:'পাওয়া যায়নি, ট্যাগটা যেমন ছিল তেমনই রেখেছি: '+m}));
   const items=s.tags.length?lib.filter(x=>used.has(x.id)):lib;
