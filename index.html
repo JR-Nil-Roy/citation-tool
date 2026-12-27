@@ -441,15 +441,39 @@ function runsFor(xml,segs,baseRPr){
 }
 const paraOf=n=>{while(n&&!(n.localName=='p'&&n.namespaceURI==W))n=n.parentNode;return n};
 function paraInfo(p){
-  const ts=[],notes=[];let text='';
+  const ts=[],notes=[],cites=[];let text='';
   for(const n of p.getElementsByTagNameNS(W,'*')){
+    if(n.localName=='sdt'){
+      const tag=n.getElementsByTagNameNS(W,'tag')[0]?.getAttributeNS(W,'val')||'';
+      if(/^sutro-cite:\d+$/.test(tag)&&paraOf(n)==p)cites.push({at:text.length,node:n,n:+tag.slice(11)});
+      continue;
+    }
     if(!['t','footnoteReference','endnoteReference'].includes(n.localName)||paraOf(n)!=p)continue;
     if(n.localName=='t'){ts.push(n);text+=n.textContent}
     else notes.push({at:text.length,kind:n.localName.replace('Reference',''),id:n.getAttributeNS(W,'id')});
   }
-  return {p,ts,text,notes};
+  return {p,ts,text,notes,cites};
 }
-function replaceRange(xml,ts,start,end,segs){
+/* the citation becomes one block (content control); each reference in it links to its entry */
+function wrapCite(xml,runs,segs,n){
+  const sdt=el(xml,'sdt'),pr=el(xml,'sdtPr'),c=el(xml,'sdtContent');
+  pr.append(el(xml,'alias',{val:'Sutro citation'}),el(xml,'tag',{val:'sutro-cite:'+n}),el(xml,'id',{val:String(9e8+(++sdtSeq))}));
+  let link=null;
+  runs.forEach((r,i)=>{
+    const a=segs[i].a;
+    if(!a){link=null;c.append(r);return}
+    if(!link||link.getAttributeNS(W,'anchor')!=a){link=el(xml,'hyperlink',{anchor:a,history:'1'});c.append(link)}
+    link.append(r);
+  });
+  sdt.append(pr,c);return sdt;
+}
+function replaceSdt(xml,sdt,segs,n){
+  const r0=sdt.getElementsByTagNameNS(W,'r')[0],rPr=r0&&[...r0.children].find(c=>c.localName=='rPr');
+  const base=rPr?.cloneNode(true);
+  if(base)[...base.children].filter(c=>['i','b','smallCaps','u','vertAlign'].includes(c.localName)).forEach(c=>c.remove());
+  sdt.replaceWith(wrapCite(xml,runsFor(xml,segs,base),segs,n));
+}
+function replaceRange(xml,ts,start,end,segs,n){
   let pos=0,first=null,head='',tail='';
   for(const t of ts){
     const s=t.textContent,from=pos,to=pos+s.length;pos=to;
@@ -465,19 +489,7 @@ function replaceRange(xml,ts,start,end,segs){
   if(tail)rest.append(textEl(xml,tail));
   while(first.nextSibling)rest.append(first.nextSibling);
   let added=runsFor(xml,segs,rPr);
-  /* the citation becomes one block (content control); each reference in it links to its entry */
-  if(segs.some(x=>x.a)&&!['hyperlink','fldSimple','smartTag'].includes(run.parentNode.localName)){
-    const sdt=el(xml,'sdt'),pr=el(xml,'sdtPr'),c=el(xml,'sdtContent');
-    pr.append(el(xml,'alias',{val:'Sutro citation'}),el(xml,'tag',{val:'sutro-cite'}),el(xml,'id',{val:String(9e8+(++sdtSeq))}));
-    let link=null;
-    added.forEach((r,i)=>{
-      const a=segs[i].a;
-      if(!a){link=null;c.append(r);return}
-      if(!link||link.getAttributeNS(W,'anchor')!=a){link=el(xml,'hyperlink',{anchor:a,history:'1'});c.append(link)}
-      link.append(r);
-    });
-    sdt.append(pr,c);added=[sdt];
-  }
+  if(!['hyperlink','fldSimple','smartTag'].includes(run.parentNode.localName))added=[wrapCite(xml,added,segs,n)];
   if([...rest.childNodes].some(n=>n.localName!='rPr'))added.push(rest);
   let after=run;
   for(const r of added){after.parentNode.insertBefore(r,after.nextSibling);after=r}
@@ -496,17 +508,35 @@ async function openDocx(file){
   }
   if(!parts.document)throw new Error('এটা সঠিক Word ফাইল না।');
   const styles=await zip.file('word/styles.xml')?.async('string')||'';
-  return {file,name:file.name,parts,heading:/w:styleId="Heading1"/.test(styles)};
+  /* a file made by Sutro keeps its citations in document variables, so the style can be changed later */
+  let saved=null;
+  const set=await zip.file('word/settings.xml')?.async('string');
+  if(set&&set.includes('Sutro')){
+    const vars=[...new DOMParser().parseFromString(set,'application/xml').getElementsByTagNameNS(W,'docVar')]
+      .map(v=>[v.getAttributeNS(W,'name'),v.getAttributeNS(W,'val')]).filter(([n])=>/^Sutro\d+$/.test(n))
+      .sort((a,b)=>+a[0].slice(5)-+b[0].slice(5));
+    try{saved=JSON.parse(vars.map(v=>v[1]).join(''))}catch{}
+  }
+  return {file,name:file.name,parts,saved,heading:/w:styleId="Heading1"/.test(styles)};
 }
 /* every tag of the document, in reading order (footnotes where they are cited) */
 function scan(d){
   const xml={};
   for(const k in d.parts)xml[k]=new DOMParser().parseFromString(d.parts[k],'application/xml');
   const tags=[];let bibPara=null;
-  const tagsIn=(info,part)=>[...info.text.matchAll(TAG)].map(m=>({part,info,start:m.index,end:m.index+m[0].length,raw:m[0],items:parseTag(m[1])}));
+  const saved=d.saved;
+  const tagsIn=(info,part)=>[
+    ...[...info.text.matchAll(TAG)].map(m=>({part,info,start:m.index,end:m.index+m[0].length,raw:m[0],items:parseTag(m[1])})),
+    ...info.cites.filter(c=>saved?.cites?.[c.n]?.every(x=>saved.items[x.i])).map(c=>({part,info,start:c.at,sdt:c.node,raw:'',
+      items:saved.cites[c.n].map(x=>({key:baseKey(saved.items[x.i].csl),item:saved.items[x.i],...(x.locator&&{locator:x.locator,label:x.label})}))}))
+  ].sort((a,b)=>a.start-b.start);
+  /* the list a previous run made is replaced in place */
+  const oldBib=[...xml.document.getElementsByTagNameNS(W,'sdt')].find(n=>n.getElementsByTagNameNS(W,'tag')[0]?.getAttributeNS(W,'val')=='sutro-bib');
+  if(oldBib)bibPara=oldBib;
   for(const p of xml.document.getElementsByTagNameNS(W,'p')){
+    if(oldBib?.contains(p))continue;
     const info=paraInfo(p);
-    if(BIBTAG.test(info.text)){bibPara=p;continue}
+    if(BIBTAG.test(info.text)){if(!oldBib)bibPara=p;continue}
     const events=tagsIn(info,'document').map(t=>({at:t.start,tags:[t]}));
     for(const n of info.notes){
       const part=n.kind+'s';
@@ -515,7 +545,7 @@ function scan(d){
     }
     events.sort((a,b)=>a.at-b.at).forEach(e=>tags.push(...e.tags));
   }
-  return {xml,tags,bibPara};
+  return {xml,tags,bibPara,oldBib:!!oldBib};
 }
 let sdtSeq=0;
 const markOf=i=>'_Sutro'+(i+1);
@@ -567,12 +597,29 @@ function citeSegs(result,t){
     return pt.map(x=>({...x,a:i>=0?markOf(i):first}));
   });
 }
-function bibliography(xml,result,d,bibPara){
+/* DOIs and web addresses in the list become real links (clickable in Word and in the PDF) */
+const RELNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+function linkify(segs){
+  const out=[];
+  for(const x of segs){
+    let last=0;
+    for(const m of x.t.matchAll(/https?:\/\/[^\s<>"]+[^\s<>".,;)\]]|\b10\.\d{4,9}\/[^\s<>"]+[^\s<>".,;)\]]/g)){
+      if(m.index>last)out.push({...x,t:x.t.slice(last,m.index)});
+      out.push({...x,t:m[0],url:/^10\./.test(m[0])?'https://doi.org/'+m[0]:m[0]});
+      last=m.index+m[0].length;
+    }
+    if(last<x.t.length)out.push({...x,t:x.t.slice(last)});
+  }
+  return out;
+}
+function bibliography(xml,result,d,bibPara,head,urls){
   const paras=[];
-  const heading=el(xml,'p');
-  if(d.heading){const pPr=el(xml,'pPr');pPr.append(el(xml,'pStyle',{val:'Heading1'}));heading.append(pPr)}
-  heading.append(...runsFor(xml,[{t:'References',b:!d.heading}]));
-  if(!bibPara)paras.push(heading);
+  if(head){
+    const heading=el(xml,'p');
+    if(d.heading){const pPr=el(xml,'pPr');pPr.append(el(xml,'pStyle',{val:'Heading1'}));heading.append(pPr)}
+    heading.append(...runsFor(xml,[{t:'References',b:!d.heading}]));
+    paras.push(heading);
+  }
   const p0=result.params,aligned=!!p0['second-field-align'];
   for(const [i,entry] of result.entries.entries()){
     const p=el(xml,'p'),pPr=el(xml,'pPr');
@@ -580,29 +627,67 @@ function bibliography(xml,result,d,bibPara){
     pPr.append(el(xml,'spacing',{after:'120'}));
     if(aligned)pPr.append(el(xml,'ind',{left:'567',hanging:'567'}));
     else if(p0.hangingindent)pPr.append(el(xml,'ind',{left:'720',hanging:'720'}));
-    const bid=String(8e8+i);
-    p.append(pPr,el(xml,'bookmarkStart',{id:bid,name:markOf(i)}),...runsFor(xml,segments(entry)),el(xml,'bookmarkEnd',{id:bid}));
+    const bid=String(8e8+i),segs=linkify(segments(entry)),runs=runsFor(xml,segs);
+    p.append(pPr,el(xml,'bookmarkStart',{id:bid,name:markOf(i)}));
+    runs.forEach((r,k)=>{
+      const url=segs[k].url;
+      if(!url){p.append(r);return}
+      if(!urls.has(url))urls.set(url,'rIdSutro'+(urls.size+1));
+      const h=el(xml,'hyperlink',{history:'1'});h.setAttributeNS(RELNS,'r:id',urls.get(url));h.append(r);p.append(h);
+    });
+    p.append(el(xml,'bookmarkEnd',{id:bid}));
     paras.push(p);
   }
-  if(bibPara){bibPara.replaceWith(...paras);return}
+  /* the whole list sits in one block, so the next run can find and replace it */
+  const sdt=el(xml,'sdt'),pr=el(xml,'sdtPr'),c=el(xml,'sdtContent');
+  pr.append(el(xml,'alias',{val:'Sutro bibliography'}),el(xml,'tag',{val:'sutro-bib'}),el(xml,'id',{val:String(9e8)}));
+  c.append(...paras);sdt.append(pr,c);
+  if(bibPara){bibPara.replaceWith(sdt);return}
   const body=xml.getElementsByTagNameNS(W,'body')[0];
-  const sect=[...body.children].find(c=>c.localName=='sectPr');
-  for(const p of paras)body.insertBefore(p,sect||null);
+  body.insertBefore(sdt,[...body.children].find(c=>c.localName=='sectPr')||null);
 }
-async function writeDocx(d,s,result){
+/* citations and references go into document variables (kept by Word, invisible) */
+const AFTERVARS=['rsids','attachedSchema','themeFontLang','clrSchemeMapping','doNotIncludeSubdocsInStats','doNotAutoCompressPictures','forceUpgrade','captions','readModeInkLockDown','smartTagType','shapeDefaults','doNotEmbedSmartTags','decimalSymbol','listSeparator'];
+function saveData(xml,data){
+  const root=xml.documentElement;
+  let dv=[...root.children].find(c=>c.localName=='docVars'&&c.namespaceURI==W);
+  if(!dv){dv=el(xml,'docVars');root.insertBefore(dv,[...root.children].find(c=>c.namespaceURI!=W||AFTERVARS.includes(c.localName))||null)}
+  [...dv.children].filter(c=>/^Sutro\d+$/.test(c.getAttributeNS(W,'name'))).forEach(c=>c.remove());
+  const text=JSON.stringify(data);
+  for(let i=0;i*30000<text.length;i++)dv.append(el(xml,'docVar',{name:'Sutro'+i,val:text.slice(i*30000,(i+1)*30000)}));
+}
+const serialize=x=>{const t=new XMLSerializer().serializeToString(x);return t.startsWith('<?xml')?t:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+t};
+async function writeDocx(d,s,result,saved){
   /* from the end, so earlier positions in the same paragraph stay valid */
   const touched=new Set(['document']);
   for(const t of [...s.tags].reverse()){
     if(t.cluster===undefined)continue;
-    replaceRange(s.xml[t.part],t.info.ts,t.start,t.end,citeSegs(result,t));
+    const segs=citeSegs(result,t);
+    if(t.sdt)replaceSdt(s.xml[t.part],t.sdt,segs,t.cluster);
+    else replaceRange(s.xml[t.part],t.info.ts,t.start,t.end,segs,t.cluster);
     touched.add(t.part);
   }
-  bibliography(s.xml.document,result,d,s.bibPara);
+  const head=s.oldBib?!!d.saved?.head:!s.bibPara,urls=new Map();
+  bibliography(s.xml.document,result,d,s.bibPara,head,urls);
   const zip=await JSZip.loadAsync(d.file);
-  for(const part of touched){
-    let text=new XMLSerializer().serializeToString(s.xml[part]);
-    if(!text.startsWith('<?xml'))text='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+text;
-    zip.file('word/'+part+'.xml',text);
+  for(const part of touched)zip.file('word/'+part+'.xml',serialize(s.xml[part]));
+  /* links of the list: drop the ones an earlier run added, add the new ones */
+  const relName='word/_rels/document.xml.rels',relText=await zip.file(relName)?.async('string');
+  if(relText){
+    const rx=new DOMParser().parseFromString(relText,'application/xml'),root=rx.documentElement;
+    [...root.children].filter(r=>/^rIdSutro/.test(r.getAttribute('Id'))).forEach(r=>r.remove());
+    for(const [url,id] of urls){
+      const r=rx.createElementNS(root.namespaceURI,'Relationship');
+      r.setAttribute('Id',id);r.setAttribute('Type',RELNS+'/hyperlink');r.setAttribute('Target',url);r.setAttribute('TargetMode','External');
+      root.append(r);
+    }
+    zip.file(relName,serialize(rx));
+  }
+  const setText=await zip.file('word/settings.xml')?.async('string');
+  if(setText){
+    const sx=new DOMParser().parseFromString(setText,'application/xml');
+    saveData(sx,{...saved,head});
+    zip.file('word/settings.xml',serialize(sx));
   }
   return zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
@@ -627,7 +712,7 @@ async function processDoc(){
     const cluster=[];
     for(const c of t.items){
       let it=null,why='';
-      try{it=await resolve(c.key)}catch(e){why=e.message}
+      try{it=c.item?[undefined,...(c.item.alias||[])].map(a=>addItem(c.item.csl,a))[0]:await resolve(c.key)}catch(e){why=e.message}
       if(it)cluster.push({id:it.id,...(c.locator&&{locator:c.locator,label:c.label})});
       else missing.add(`${c.key}${why?' ('+why+')':''}`);
     }
@@ -639,8 +724,9 @@ async function processDoc(){
   if(!items.length){status('কোনো রেফারেন্স বের করা যায়নি।');drawNotes();return}
   status('Word ফাইল বানাচ্ছি…',true);
   const result=await render(items,clusters);
-  const blob=await writeDocx(doc,s,result);
-  const name=doc.name.replace(/\.docx$/i,'')+'-cited.docx';
+  const saved={v:1,items:items.map(x=>({csl:x.csl,alias:x.alias})),cites:clusters.map(c=>c.map(x=>({i:items.findIndex(it=>it.id==x.id),...(x.locator&&{locator:x.locator,label:x.label})})))};
+  const blob=await writeDocx(doc,s,result,saved);
+  const name=doc.name.replace(/\.docx$/i,'').replace(/-cited$/i,'')+'-cited.docx';
   await draw();
   download(blob,name);
   status(`হয়ে গেছে! ${clusters.length}টা সাইটেশন, ${result.entries.length}টা রেফারেন্স (${styleName})।\n`+`${name} ডাউনলোড হয়েছে।`+(missing.size?`\n${missing.size}টা পাওয়া যায়নি, নিচে দেখুন।`:''));
