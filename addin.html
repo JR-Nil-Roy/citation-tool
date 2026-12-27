@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>সূত্র — Word অ্যাড-ইন</title>
+<title>Sutro — Word add-in</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script>var module={};</script>
 <script src="https://cdn.jsdelivr.net/npm/citeproc@2.4.63/citeproc_commonjs.js"></script>
@@ -75,22 +75,27 @@ footer{padding-top:8px;padding-bottom:32px;color:var(--mute);font-size:.85rem}
 
 body{padding:14px;font-size:14px}
 .card{padding:14px;margin-bottom:12px}
+.lang{display:flex;justify-content:flex-end;gap:0;margin:0 0 10px}
+.lang button{border:1px solid var(--strong);background:var(--card);color:var(--mute);padding:3px 10px;font-size:.78rem}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.lang button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
 </style></head><body>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="bn">বাং</button></div>
 <div class="card">
-<h2>সাইটেশন বসান</h2>
-<p class="hint">Word-এ যেখানে সাইটেশন চান সেখানে কার্সর রাখুন।</p>
-<textarea id="q" rows="2" aria-label="রেফারেন্স" placeholder="DOI, PMID, ISBN, লিংক অথবা পেপারের নাম"></textarea>
-<input type="text" id="page" placeholder="পৃষ্ঠা নম্বর (ঐচ্ছিক)" aria-label="পৃষ্ঠা নম্বর" style="margin-top:8px">
-<div class="row" style="margin-top:8px"><button type="button" class="b" id="find">খুঁজুন</button></div>
+<h2 data-bn="সাইটেশন বসান">Insert a citation</h2>
+<p class="hint" data-bn="Word-এ যেখানে সাইটেশন চান সেখানে কার্সর রাখুন।">Put the cursor where the citation should go in Word.</p>
+<textarea id="q" rows="2" aria-label="Reference" placeholder="DOI, PMID, ISBN, link or paper title" data-bn-ph="DOI, PMID, ISBN, লিংক অথবা পেপারের নাম"></textarea>
+<input type="text" id="page" placeholder="Page number (optional)" data-bn-ph="পৃষ্ঠা নম্বর (ঐচ্ছিক)" aria-label="Page number" style="margin-top:8px">
+<div class="row" style="margin-top:8px"><button type="button" class="b" id="find" data-bn="খুঁজুন">Search</button></div>
 <div id="hits"></div>
 </div>
 <div class="card">
-<h2>স্টাইল ও লিস্ট</h2>
-<select id="style" aria-label="সাইটেশন স্টাইল"></select>
-<div class="row" style="margin-top:8px"><button type="button" class="chip" id="update">সাইটেশন ও লিস্ট আপডেট করুন</button></div>
+<h2 data-bn="স্টাইল ও লিস্ট">Style and list</h2>
+<select id="style" aria-label="Citation style"></select>
+<div class="row" style="margin-top:8px"><button type="button" class="chip" id="update" data-bn="সাইটেশন ও লিস্ট আপডেট করুন">Update citations and list</button></div>
 </div>
 <div id="status" role="status" hidden></div>
-<div class="card" style="margin-top:12px"><h2>এই ডকুমেন্টের রেফারেন্স</h2><div id="mine"></div></div>
+<div class="card" style="margin-top:12px"><h2 data-bn="এই ডকুমেন্টের রেফারেন্স">References in this document</h2><div id="mine"></div></div>
 <div id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -98,16 +103,29 @@ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const CDN='https://cdn.jsdelivr.net/gh/citation-style-language/';
 const POPULAR=[['apa','APA 7'],['nlm-citation-sequence','Vancouver'],['harvard-cite-them-right','Harvard'],['ieee','IEEE'],['nature','Nature'],['american-medical-association','AMA'],['modern-language-association','MLA'],['chicago-author-date','Chicago']];
 let toastTimer,queue=Promise.resolve(),styleIndex=null;
+let LANG=(()=>{try{return localStorage.getItem('sutro-lang')||'en'}catch{return 'en'}})();
+const T=(en,bn)=>LANG=='bn'?bn:en;
+function applyLang(){
+  document.documentElement.lang=LANG;
+  for(const e of document.querySelectorAll('[data-bn]')){e.dataset.en??=e.innerHTML;e.innerHTML=LANG=='bn'?e.dataset.bn:e.dataset.en}
+  for(const e of document.querySelectorAll('[data-bn-ph]')){e.dataset.enPh??=e.placeholder;e.placeholder=LANG=='bn'?e.dataset.bnPh:e.dataset.enPh}
+  for(const b of document.querySelectorAll('.lang button'))b.classList.toggle('on',b.dataset.l==LANG);
+}
+applyLang();
+for(const b of document.querySelectorAll('.lang button'))b.onclick=()=>{
+  LANG=b.dataset.l;try{localStorage.setItem('sutro-lang',LANG)}catch{}
+  applyLang();$('status').hidden=true;$('hits').textContent='';drawMine();
+};
 /* ---------- small helpers ---------- */
 function make(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function button(text,cls,fn){const b=make('button',text,cls);b.type='button';b.onclick=fn;return b}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
 function status(t,busy){$('status').hidden=!t;$('status').textContent=t;$('status').classList.toggle('busy',!!busy)}
 /* one job at a time, so two clicks never mix their results */
-const job=fn=>queue=queue.then(fn).catch(e=>{console.error(e);status('কাজটা হয়নি: '+(e instanceof TypeError&&/fetch/i.test(e.message)?'ইন্টারনেট সংযোগ দেখুন।':e.message))});
+const job=fn=>queue=queue.then(fn).catch(e=>{console.error(e);status(T('That did not work: ','কাজটা হয়নি: ')+(e instanceof TypeError&&/fetch/i.test(e.message)?T('check your internet connection.','ইন্টারনেট সংযোগ দেখুন।'):e.message))});
 async function get(url,opt){
   const r=await fetch(url,{signal:AbortSignal.timeout(30000),...opt});
-  if(!r.ok)throw new Error(r.status==404?'পাওয়া যায়নি':'সার্ভার ত্রুটি '+r.status);
+  if(!r.ok)throw new Error(r.status==404?T('not found','পাওয়া যায়নি'):T('server error ','সার্ভার ত্রুটি ')+r.status);
   return r;
 }
 const clean=s=>new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.replace(/\s+/g,' ').trim();
@@ -187,9 +205,9 @@ async function styleXml(id){
   return parent?styleXml(parent):xml;
 }
 async function engineFor(items){
-  if(!window.CSL)throw new Error('সাইটেশন ইঞ্জিন লোড হয়নি, ইন্টারনেট দেখে পেজটা আবার খুলুন।');
+  if(!window.CSL)throw new Error(T('The citation engine did not load. Check your internet and reopen the panel.','সাইটেশন ইঞ্জিন লোড হয়নি, ইন্টারনেট দেখে পেজটা আবার খুলুন।'));
   const xml=await styleXml(styleId);
-  if(/<style[^>]*\sclass="note"/.test(xml))throw new Error('এটা ফুটনোট-ভিত্তিক স্টাইল, এই টুলে চলে না। অন্য স্টাইল নিন।');
+  if(/<style[^>]*\sclass="note"/.test(xml))throw new Error(T('This is a footnote style, which this tool cannot use. Pick another style.','এটা ফুটনোট-ভিত্তিক স্টাইল, এই টুলে চলে না। অন্য স্টাইল নিন।'));
   const lang=xml.match(/default-locale="([^"]+)"/)?.[1]||'en-US';
   const locale=await getText(CDN+'locales@master/locales-'+lang+'.xml');
   const byId=Object.fromEntries(items.map(x=>[x.id,{...x.csl,id:x.id}]));
@@ -205,7 +223,7 @@ async function render(items,clusters){
     cites=clusters.map((c,i)=>map['c'+i]);
   }else engine.updateItems(items.map(x=>x.id));
   const bib=engine.makeBibliography();
-  if(!bib)throw new Error('এই স্টাইলে রেফারেন্স লিস্ট হয় না।');
+  if(!bib)throw new Error(T('This style has no reference list.','এই স্টাইলে রেফারেন্স লিস্ট হয় না।'));
   const fam=Object.fromEntries(items.map(x=>{const a=x.csl.author?.[0]||x.csl.editor?.[0]||{};return [x.id,(a.family||a.literal||x.csl.title||'').toLowerCase()]}));
   return {cites,params:bib[0],ids:bib[0].entry_ids.map(x=>x[0]),entries:bib[1],fam,numeric:/citation-format="numeric"/.test(engine.sutroXml)};
 }
@@ -371,7 +389,7 @@ async function refresh(context){
     const body=context.document.body;
     const heading=body.insertParagraph('References','End');heading.styleBuiltIn=Word.Style.heading1;
     const p=body.insertParagraph(' ','End');p.styleBuiltIn=Word.Style.normal;
-    bib=p.insertContentControl();bib.tag='sutro-bib';bib.title='সূত্র: রেফারেন্স লিস্ট';
+    bib=p.insertContentControl();bib.tag='sutro-bib';bib.title='Sutro: reference list';
   }
   bib.insertOoxml(packageFor(result),'Replace');
   await context.sync();
@@ -384,7 +402,7 @@ async function insert(csl){
   await Word.run(async context=>{
     const sel=context.document.getSelection(),parent=sel.parentContentControlOrNullObject;
     parent.load('tag');await context.sync();
-    if(!parent.isNullObject&&parent.tag=='sutro-bib')throw new Error('কার্সর রেফারেন্স লিস্টের ভেতরে আছে, লেখার মধ্যে রাখুন।');
+    if(!parent.isNullObject&&parent.tag=='sutro-bib')throw new Error(T('The cursor is inside the reference list. Put it in the text.','কার্সর রেফারেন্স লিস্টের ভেতরে আছে, লেখার মধ্যে রাখুন।'));
     const item=remember(csl),entry={id:item.id,...(page&&{locator:page,label:'page'})};
     if(!parent.isNullObject&&parent.tag.startsWith('sutro:')){
       const have=readTag(parent.tag);
@@ -392,48 +410,48 @@ async function insert(csl){
       parent.getRange('After').select();
     }else{
       const cc=sel.insertText('[…]','After').insertContentControl();
-      cc.tag=writeTag([entry]);cc.title='সূত্র';
+      cc.tag=writeTag([entry]);cc.title='Sutro';
       cc.getRange('After').select();
     }
     await persist();await context.sync();
     await refresh(context);
   });
-  $('page').value='';drawMine();status('সাইটেশন বসানো হয়েছে।');
+  $('page').value='';drawMine();status(T('Citation inserted.','সাইটেশন বসানো হয়েছে।'));
 }
 
 function card(csl,text){
   const box=make('div',text,'box'),row=make('div','','row');
   row.style.marginTop='6px';
-  row.append(button('বসান','b',()=>job(async()=>{status('বসাচ্ছি…',true);await insert(csl)})));
+  row.append(button(T('Insert','বসান'),'b',()=>job(async()=>{status(T('Inserting…','বসাচ্ছি…'),true);await insert(csl)})));
   box.append(row);return box;
 }
 function drawMine(){
   $('mine').textContent='';
-  if(!state.items.length)$('mine').append(make('div','এখনো কিছু যোগ হয়নি।','mute'));
+  if(!state.items.length)$('mine').append(make('div',T('Nothing added yet.','এখনো কিছু যোগ হয়নি।'),'mute'));
   for(const it of state.items)$('mine').append(card(it.csl,label(it.csl)));
 }
 $('find').onclick=()=>job(async()=>{
   const line=$('q').value.trim();
-  if(!line){toast('আগে কিছু লিখুন');return}
-  status('খুঁজছি…',true);$('hits').textContent='';
+  if(!line){toast(T('Type something first','আগে কিছু লিখুন'));return}
+  status(T('Searching…','খুঁজছি…'),true);$('hits').textContent='';
   const k=identify(line);
   const hits=k.type=='text'?(await search(k.id)).hits.slice(0,4):k.type=='lib'?[]:[await lookup(k)];
   for(const h of hits)$('hits').append(card(h,label(h)));
-  status(hits.length?'':'কিছু পাওয়া যায়নি।');
+  status(hits.length?'':T('Nothing found.','কিছু পাওয়া যায়নি।'));
 });
 $('update').onclick=()=>job(async()=>{
-  status('আপডেট করছি…',true);
+  status(T('Updating…','আপডেট করছি…'),true);
   const n=await Word.run(refresh);
-  status(n?`${n}টি রেফারেন্স আপডেট হয়েছে।`:'ডকুমেন্টে এখনো কোনো সাইটেশন নেই।');
+  status(n?T(`${n} references updated.`,`${n}টি রেফারেন্স আপডেট হয়েছে।`):T('No citations in the document yet.','ডকুমেন্টে এখনো কোনো সাইটেশন নেই।'));
 });
 $('style').onchange=()=>job(async()=>{
   const before=styleId;
-  styleId=$('style').value;status('স্টাইল বদলাচ্ছি…',true);
+  styleId=$('style').value;status(T('Changing the style…','স্টাইল বদলাচ্ছি…'),true);
   try{await Word.run(refresh)}catch(e){styleId=$('style').value=before;throw e}
-  state.style=styleId;await persist();status('স্টাইল বদলানো হয়েছে।');
+  state.style=styleId;await persist();status(T('Style changed.','স্টাইল বদলানো হয়েছে।'));
 });
 Office.onReady(info=>{
-  if(info.host!=Office.HostType.Word){status('এই পেজটি Word-এর ভেতরে অ্যাড-ইন হিসেবে খুলতে হবে।');return}
+  if(info.host!=Office.HostType.Word){status(T('Open this page inside Word, as an add-in.','এই পেজটি Word-এর ভেতরে অ্যাড-ইন হিসেবে খুলতে হবে।'));return}
   state=Office.context.document.settings.get('sutro')||state;styleId=state.style;
   for(const [id,name] of POPULAR)$('style').add(new Option(name,id));
   $('style').value=styleId;drawMine();
